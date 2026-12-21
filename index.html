@@ -118,6 +118,9 @@ nav.menu .selo-num{top:-3px;right:calc(50% - 24px)}
 .chip.rejeitado{background:#fee2e2;color:#991b1b}
 .chip.vendido{background:#e0e7ff;color:#3730a3}
 .chip.expirado{background:#e5e7eb;color:#374151}
+.chip.afiliado{background:#ffedd5;color:#9a3412}
+.selo-afiliado{position:absolute;right:7px;bottom:7px;background:#ea580c;color:#fff;font-size:10.5px;font-weight:900;border-radius:999px;padding:3px 8px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
 .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
 .btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;font-size:14px;background:#e8eef7;color:var(--azul-esc)}
 .btn:active{transform:scale(.97)}
@@ -767,6 +770,10 @@ async function resolverDenuncia(id){
 function iconeCat(c,tam){
   return '<svg width="'+(tam||27)+'" height="'+(tam||27)+'" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+c.icone+'</svg>';
 }
+function linkAfiliado(a){
+  const l=a&&a.linkAfiliado?String(a.linkAfiliado).trim():"";
+  return /^https?:\/\//i.test(l)?l:"";
+}
 function cardHTML(a,pequeno){
   const fav=S.favoritos.includes(a.id);
   const foto=a.fotos&&a.fotos[0]?a.fotos[0]:fotoExemplo(a.categoria,EMOJI_CAT[a.categoria]||"📦");
@@ -775,7 +782,8 @@ function cardHTML(a,pequeno){
     +(a.exemplo?'<span class="selo-exemplo">EXEMPLO</span>':"")
     +'<span class="selo-estado"'+(a.exemplo?"":' style="top:7px"')+'>'+(a.estado==="novo"?"NOVO":"USADO")+'</span>'
     +'<button class="coracao'+(fav?" fav":"")+'" data-acao="favoritar" data-id="'+a.id+'" aria-label="Favoritar">'+(fav?"♥":"♡")+'</button>'
-    +'<span class="preco">'+precoFmt(a)+'</span></div>'
+    +'<span class="preco">'+precoFmt(a)+'</span>'
+    +(linkAfiliado(a)?'<span class="selo-afiliado">🛒 Afiliado</span>':"")+'</div>'
     +'<div class="corpo"><h3>'+esc(a.titulo)+'</h3>'
     +'<div class="local">📍 '+esc(a.bairro||"Penaforte-CE")+'</div></div></div>';
 }
@@ -942,6 +950,7 @@ function abrirAnuncio(id){
     +'<div class="detalhe-corpo">'
     +statusChip(a)+' <span class="chip aprovado">'+(a.estado==="novo"?"Novo":"Usado")+'</span>'
     +(destaqueAtivo(a)?' <span class="chip pendente">⭐ Destaque</span>':"")
+    +(linkAfiliado(a)?' <span class="chip afiliado">🛒 Afiliado</span>':"")
     +'<h2>'+esc(a.titulo)+'</h2><div class="preco-grande">'+precoFmt(a)+'</div>'
     +'<div class="meta">📍 '+esc(a.bairro||"Penaforte-CE")+' &bull; '+esc(a.categoria)
     +'<br>👤 Vendedor: '+esc(a.vendedor||"Morador de Penaforte")
@@ -949,7 +958,10 @@ function abrirAnuncio(id){
     +((a.visualizacoes||0)>0?'<br>👁️ '+a.visualizacoes+' visualizações':"")
     +'</div>'
     +'<p class="descricao">'+esc(a.descricao||"")+'</p>'
-    +(meuAnuncio(a)
+    +(linkAfiliado(a)
+      ?'<a class="btn verde grande" href="'+esc(linkAfiliado(a))+'" target="_blank" rel="noopener noreferrer">🛒 Ver na loja</a>'
+       +'<p class="meta" style="margin-top:8px;text-align:center">Produto de loja parceira: a compra é feita no site/aplicativo da loja.</p>'
+      :meuAnuncio(a)
       ?'<button class="btn verde grande" data-acao="ir" data-tela="mensagens">💬 Ver conversas deste anúncio</button>'
       :'<button class="btn verde grande" data-acao="conversar" data-id="'+a.id+'">💬 Conversar</button>')
     +'<div class="acoes">'
@@ -1427,6 +1439,7 @@ function ligarFormAnuncio(){
       expiraEm:Date.now()+VALIDADE_DIAS*DIA,
       destaqueDe:antigo?antigo.destaqueDe||null:null,
       destaqueAte:antigo?antigo.destaqueAte||null:null,
+      linkAfiliado:antigo?antigo.linkAfiliado||null:null,
       visualizacoes:antigo?antigo.visualizacoes||0:0
     };
     try{
@@ -1653,24 +1666,30 @@ function abrirEdicaoAdmin(id){
   +'<div class="campo"><label>⭐ Destaque de</label><input id="ae-de" type="date" value="'+paraData(a.destaqueDe)+'"></div>'
   +'<div class="campo"><label>⭐ Destaque até</label><input id="ae-ate" type="date" value="'+paraData(a.destaqueAte)+'">'
   +'<small>Liberação manual e grátis por enquanto. Deixe vazio para tirar o destaque.</small></div>'
+  +'<div class="campo"><label>🔗 Link de afiliado (opcional)</label><input id="ae-link" type="text" inputmode="url" placeholder="Ex.: https://shopee.com.br/..." value="'+esc(a.linkAfiliado||"")+'">'
+  +'<small>Com link, o anúncio vira produto de afiliado: selo 🛒 Afiliado e botão "Ver na loja" abrindo o link. Vazio = anúncio comum, com conversa.</small></div>'
   +'<button class="btn primario grande" type="submit">Salvar</button>'
   +'<div class="acoes"><button class="btn" type="button" data-acao="fechar-modal">Cancelar</button></div>'
   +'</form></div>');
   $("#form-admin-editar").addEventListener("submit",async ev=>{
     ev.preventDefault();
     const de=$("#ae-de").value,ate=$("#ae-ate").value;
+    const link=$("#ae-link").value.trim();
+    if(link&&!/^https?:\/\//i.test(link)){toast("Link inválido: ele precisa começar com http:// ou https://");return;}
     const novo={...a,titulo:$("#ae-titulo").value.trim()||a.titulo,
       preco:$("#ae-preco").value===""?null:parseFloat($("#ae-preco").value),
       categoria:$("#ae-cat").value,descricao:$("#ae-desc").value.trim().slice(0,400),
       status:$("#ae-status").value,
       destaqueDe:de?new Date(de+"T00:00:00").getTime():null,
-      destaqueAte:ate?new Date(ate+"T23:59:59").getTime():null};
+      destaqueAte:ate?new Date(ate+"T23:59:59").getTime():null,
+      linkAfiliado:link||null};
     try{
       if(online()&&!a.exemplo){
         await FB.db.collection("anuncios").doc(a.id).update({
           titulo:novo.titulo,preco:novo.preco,categoria:novo.categoria,
           descricao:novo.descricao,status:novo.status,
-          destaqueDe:novo.destaqueDe,destaqueAte:novo.destaqueAte});
+          destaqueDe:novo.destaqueDe,destaqueAte:novo.destaqueAte,
+          linkAfiliado:novo.linkAfiliado});
       }else await gravarAnuncio(novo);
       fecharModal();toast("Anúncio atualizado.");render();}
     catch(e){toast("Não deu para salvar agora: "+(e.code||e.message||"erro"));}
