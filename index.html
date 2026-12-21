@@ -1219,9 +1219,9 @@ function contaHTML(){
   }
   const email=(S.rascunhoPerfil&&S.rascunhoPerfil.email)||"";
   return '<form class="formulario" id="form-conta">'
-  +'<div class="campo"><label for="ct-email">📧 Seu e-mail (pode ser o Gmail)</label>'
+  +'<div class="campo"><label for="ct-email">📧 Seu Gmail</label>'
   +'<input id="ct-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Ex.: maria@gmail.com" value="'+esc(email)+'">'
-  +'<small>Para anunciar e conversar, entre com seu e-mail. Ele não aparece para outros usuários.</small></div>'
+  +'<small>Para anunciar e conversar, use seu Gmail (terminado em @gmail.com). Ele não aparece para outros usuários.</small></div>'
   +'<div class="campo"><label for="ct-senha">Senha</label>'
   +'<input id="ct-senha" type="password" autocomplete="current-password" maxlength="60" placeholder="Mínimo de 6 letras ou números"></div>'
   +'<div class="erro-campo" id="erro-conta"></div>'
@@ -1278,7 +1278,7 @@ function mostrarErroConta(msg){
 function lerEmailSenha(exigirSenha){
   const email=($("#ct-email")?$("#ct-email").value:"").trim().toLowerCase();
   const senha=$("#ct-senha")?$("#ct-senha").value:"";
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){mostrarErroConta("Escreva um e-mail válido, ex.: maria@gmail.com.");return null;}
+  if(!/^[^\s@]+@gmail\.com$/.test(email)){mostrarErroConta("Use um Gmail válido, terminado em @gmail.com, ex.: maria@gmail.com.");return null;}
   if(exigirSenha&&senha.length<6){mostrarErroConta("A senha precisa ter pelo menos 6 letras ou números.");return null;}
   return {email,senha};
 }
