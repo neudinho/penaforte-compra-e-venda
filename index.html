@@ -127,7 +127,7 @@ form.formulario{margin:12px 10px;background:#fff;border-radius:18px;padding:16px
 .campo{margin-bottom:15px}
 .campo label{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
 .campo small{color:var(--cinza);font-size:12px}
-.campo input[type=text],.campo input[type=tel],.campo input[type=number],.campo input[type=date],.campo input[type=password],.campo select,.campo textarea{width:100%;border:1.5px solid var(--borda);border-radius:12px;padding:12px;background:#fbfcfe;outline:none}
+.campo input[type=text],.campo input[type=tel],.campo input[type=email],.campo input[type=number],.campo input[type=date],.campo input[type=password],.campo select,.campo textarea{width:100%;border:1.5px solid var(--borda);border-radius:12px;padding:12px;background:#fbfcfe;outline:none}
 .campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--azul);background:#fff}
 .campo textarea{resize:vertical;min-height:92px}
 .contador{text-align:right;color:var(--cinza);font-size:12px;margin-top:3px}
@@ -219,7 +219,7 @@ body.noturno .btn.primario{background:var(--azul);color:#fff}
 body.noturno .btn.verde{background:var(--verde);color:#fff}
 body.noturno .btn.amarelo{background:var(--amarelo);color:#422006}
 body.noturno .btn.vermelho{background:#3b1620;color:#fca5a5}
-body.noturno .campo input[type=text],body.noturno .campo input[type=tel],
+body.noturno .campo input[type=text],body.noturno .campo input[type=tel],body.noturno .campo input[type=email],
 body.noturno .campo input[type=number],body.noturno .campo input[type=date],
 body.noturno .campo input[type=password],body.noturno .campo select,body.noturno .campo textarea,
 body.noturno .opcao{background:#0f1930;color:var(--texto);border-color:var(--borda)}
@@ -604,7 +604,7 @@ function hashSimples(texto){
 }
 
 /* ---------------- Firebase (só liga com config preenchida) ---------------- */
-const FB={db:null,auth:null,uid:null,adminOnline:false,ligando:false,erro:null};
+const FB={db:null,auth:null,uid:null,email:null,anonimo:true,adminOnline:false,ligando:false,erro:null};
 function configPreenchida(){
   const c=window.FIREBASE_CONFIG;
   return !!(c&&c.apiKey&&c.projectId&&!String(c.apiKey).includes("COLE_AQUI")&&!String(c.projectId).includes("COLE_AQUI"));
@@ -628,13 +628,21 @@ async function ligarFirebase(){
     firebase.initializeApp(window.FIREBASE_CONFIG);
     FB.auth=firebase.auth();FB.db=firebase.firestore();
     await new Promise((ok,erro)=>{
+      let primeiro=true,uidAnterior=null;
       FB.auth.onAuthStateChanged(async u=>{
         try{
           if(!u){await FB.auth.signInAnonymously();return;}
-          FB.uid=u.uid;
+          const mudou=uidAnterior!==null&&uidAnterior!==u.uid;
+          uidAnterior=u.uid;
+          FB.uid=u.uid;FB.email=u.email||null;FB.anonimo=!!u.isAnonymous;
           FB.adminOnline=!!(window.PCV_ADMIN_UID&&FB.uid===window.PCV_ADMIN_UID);
-          ok();
-        }catch(e){erro(e);}
+          if(primeiro){primeiro=false;ok();return;}
+          if(online()){
+            if(mudou){S.anunciosRemotos=[];escutarAnuncios();escutarConversas();
+              if(FB.adminOnline)escutarDenuncias();}
+            render();
+          }
+        }catch(e){if(primeiro){primeiro=false;erro(e);}else console.warn(e);}
       });
     });
     S.anunciosRemotos=[];
@@ -909,8 +917,8 @@ function trocarFoto(id,dir){
 async function abrirConversaAnuncio(id){
   const a=anuncioPorId(id);if(!a)return;
   if(meuAnuncio(a)){ir("mensagens");return;}
-  if(!perfilValido()){
-    toast("Complete seu perfil rapidinho para conversar.");
+  if(!podeParticipar()){
+    toast(online()&&!logadoConta()?"Entre com seu e-mail para conversar.":"Complete seu perfil rapidinho para conversar.");
     fecharModal();ir("perfil");return;
   }
   const outroId=a.exemplo?"exemplo":(a.ownerId||"vendedor");
@@ -982,6 +990,7 @@ function ligarFormChat(){
     const campo=$("#chat-texto"),texto=campo.value.trim();
     if(!texto)return;
     if(conversaVencida(c)){toast("Esta conversa venceu (30 dias).");ir("mensagens");return;}
+    if(online()&&!c.exemplo&&!logadoConta()){toast("Entre com seu e-mail para conversar.");ir("perfil");return;}
     if(S.bloqueados.some(b=>b.chave===c.outroId)){toast("Usuário bloqueado.");return;}
     campo.value="";
     c.mensagens=[...(c.mensagens||[]),{id:novoId(),autorId:meuIdChat(),
@@ -1051,14 +1060,14 @@ const TEXTO_TERMOS='<h2>📄 Termos de Uso</h2>'
   +'<p><strong>1. O que é o PCV.</strong> O Penaforte Compra e Venda é uma vitrine local para moradores de Penaforte-CE anunciarem produtos novos e usados.</p>'
   +'<p><strong>2. Sem pagamentos no app.</strong> O PCV não recebe, não guarda e não repassa dinheiro. Preço, pagamento e entrega são combinados direto entre comprador e vendedor, pela conversa interna do app. Cada conversa vale por 30 dias e depois é apagada.</p>'
   +'<p><strong>3. Responsabilidade.</strong> Cada vendedor é responsável pelo seu anúncio e pelo produto. O PCV não garante produtos, preços nem a conduta dos usuários. Confira o produto antes de pagar e prefira encontros em locais públicos.</p>'
-  +'<p><strong>4. Anúncios.</strong> Todo anúncio passa por aprovação antes de aparecer e vale por 30 dias, podendo ser renovado. Anúncio editado volta para aprovação. É proibido anunciar produto ilegal, roubado, perigoso ou que não seja seu.</p>'
+  +'<p><strong>4. Conta e anúncios.</strong> Para anunciar e conversar, é preciso criar uma conta com e-mail e senha. Todo anúncio passa por aprovação antes de aparecer e vale por 30 dias, podendo ser renovado. Anúncio editado volta para aprovação. É proibido anunciar produto ilegal, roubado, perigoso ou que não seja seu.</p>'
   +'<p><strong>5. Moderação.</strong> O administrador pode rejeitar, editar, excluir anúncios e bloquear usuários que descumprirem estes termos.</p>'
   +'<p><strong>6. Destaques.</strong> Destaques e ofertas são liberados manualmente pelo administrador, com data de início e fim. Qualquer cobrança futura será avisada antes, fora do app.</p>';
 const TEXTO_PRIVACIDADE='<h2>🔒 Política de Privacidade</h2>'
-  +'<p><strong>O que guardamos.</strong> Nome, bairro/cidade do seu perfil, os dados dos seus anúncios (título, preço, descrição e fotos) e as conversas internas, que são apagadas após 30 dias.</p>'
-  +'<p><strong>Telefone privado.</strong> O WhatsApp no perfil é opcional e não aparece nos anúncios nem para outros usuários. A conversa acontece dentro do app.</p>'
+  +'<p><strong>O que guardamos.</strong> O e-mail da sua conta, nome, bairro/cidade do seu perfil, os dados dos seus anúncios (título, preço, descrição e fotos) e as conversas internas, que são apagadas após 30 dias.</p>'
+  +'<p><strong>E-mail e telefone privados.</strong> O e-mail da conta e o WhatsApp do perfil (opcional) não aparecem nos anúncios nem para outros usuários. A conversa acontece dentro do app.</p>'
   +'<p><strong>Modo local.</strong> Enquanto o banco online não é ligado, tudo fica salvo só neste aparelho e nada é enviado para a internet.</p>'
-  +'<p><strong>Modo online.</strong> Com o Firebase ligado, anúncios aprovados ficam visíveis para todos; dados de moderação (denúncias) só o administrador vê.</p>'
+  +'<p><strong>Modo online.</strong> Com o app online, anúncios aprovados ficam visíveis para todos; dados de moderação (denúncias) só o administrador vê.</p>'
   +'<p><strong>Seus direitos.</strong> Você pode editar e excluir seus anúncios, apagar seu perfil e limpar os dados locais em Configurações a qualquer momento.</p>';
 function abrirTexto(html){
   abrirModal('<button class="fechar" data-acao="fechar-modal" aria-label="Fechar">✕</button>'
@@ -1103,10 +1112,38 @@ function perfilValido(){
   const p=S.perfil;
   return !!(p&&p.nome&&p.aceitou);
 }
+function logadoConta(){return online()&&!!FB.uid&&!FB.anonimo;}
+function podeParticipar(){return perfilValido()&&(!online()||logadoConta());}
+function contaHTML(){
+  if(!online())return "";
+  if(logadoConta()){
+    return '<form class="formulario" id="form-conta">'
+    +'<div class="campo"><label>📧 Sua conta</label>'
+    +'<p style="margin:0">Você está logado como <strong>'+esc(FB.email||"conta Google")+'</strong>.</p>'
+    +'<small>Seu e-mail não aparece nos anúncios nem para outros usuários.</small></div>'
+    +'<div class="erro-campo" id="erro-conta"></div>'
+    +'<button class="btn grande" type="button" data-acao="conta-sair">Sair da conta</button>'
+    +'</form>';
+  }
+  const email=(S.rascunhoPerfil&&S.rascunhoPerfil.email)||"";
+  return '<form class="formulario" id="form-conta">'
+  +'<div class="campo"><label for="ct-email">📧 Seu e-mail (pode ser o Gmail)</label>'
+  +'<input id="ct-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Ex.: maria@gmail.com" value="'+esc(email)+'">'
+  +'<small>Para anunciar e conversar, entre com seu e-mail. Ele não aparece para outros usuários.</small></div>'
+  +'<div class="campo"><label for="ct-senha">Senha</label>'
+  +'<input id="ct-senha" type="password" autocomplete="current-password" maxlength="60" placeholder="Mínimo de 6 letras ou números"></div>'
+  +'<div class="erro-campo" id="erro-conta"></div>'
+  +'<div class="acoes" style="margin-top:0">'
+  +'<button class="btn verde" type="button" data-acao="conta-criar">Criar conta</button>'
+  +'<button class="btn primario" type="button" data-acao="conta-entrar">Entrar</button>'
+  +'<button class="btn" type="button" data-acao="conta-esqueci">Esqueci minha senha</button>'
+  +'</div></form>';
+}
 function formPerfilHTML(voltarPara){
-  const p=S.perfil||{};
+  const p={...(S.perfil||{}),...(S.rascunhoPerfil||{})};
   return '<div class="cabecalho-tela"><button class="voltar" data-acao="ir" data-tela="'+(voltarPara||"config")+'">‹</button><h2>👤 Meu perfil</h2></div>'
   +'<p class="texto-tela">Para anunciar e conversar, precisamos saber quem você é. A conversa acontece dentro do app, sem expor seu WhatsApp.</p>'
+  +contaHTML()
   +'<form class="formulario" id="form-perfil">'
   +'<div class="campo"><label for="pf-nome">Seu nome</label><input id="pf-nome" type="text" maxlength="60" placeholder="Ex.: Maria Silva" value="'+esc(p.nome||"")+'" required></div>'
   +'<div class="campo"><label for="pf-tel">WhatsApp com DDD (opcional)</label><input id="pf-tel" type="tel" inputmode="tel" maxlength="16" placeholder="Ex.: 88 99999-9999" value="'+esc(p.telefone||"")+'"><small>Privado: não aparece nos anúncios nem para outros usuários.</small></div>'
@@ -1116,6 +1153,87 @@ function formPerfilHTML(voltarPara){
   +'<div class="erro-campo" id="erro-perfil"></div>'
   +'<button class="btn verde grande" type="submit">Salvar perfil</button>'
   +'</form>';
+}
+function erroContaPt(e){
+  const c=(e&&e.code)||"";
+  const mapa={
+    "auth/invalid-email":"Esse e-mail não parece válido. Confira e tente de novo.",
+    "auth/weak-password":"Senha muito fraca: use pelo menos 6 letras ou números.",
+    "auth/email-already-in-use":"Esse e-mail já tem conta. Toque em Entrar com a sua senha.",
+    "auth/credential-already-in-use":"Esse e-mail já tem conta. Toque em Entrar com a sua senha.",
+    "auth/user-not-found":"Não achamos conta com esse e-mail. Toque em Criar conta.",
+    "auth/wrong-password":"Senha errada. Confira ou toque em Esqueci minha senha.",
+    "auth/invalid-credential":"E-mail ou senha não conferem. Confira ou toque em Esqueci minha senha.",
+    "auth/user-disabled":"Essa conta foi desativada. Fale com o administrador.",
+    "auth/too-many-requests":"Muitas tentativas seguidas. Espere um pouquinho e tente de novo.",
+    "auth/network-request-failed":"Sem conexão agora. Confira a internet e tente de novo.",
+    "auth/operation-not-allowed":"O login com e-mail ainda não foi ativado pelo administrador. Tente de novo mais tarde."
+  };
+  return mapa[c]||("Não deu certo agora: "+(c||(e&&e.message)||"erro"));
+}
+function guardarRascunhoPerfil(){
+  const nome=$("#pf-nome");if(!nome)return;
+  S.rascunhoPerfil={nome:nome.value,telefone:$("#pf-tel").value,
+    bairro:$("#pf-bairro").value,cidade:$("#pf-cidade").value,
+    aceitou:$("#pf-termos").checked,
+    email:$("#ct-email")?$("#ct-email").value.trim():""};
+}
+function mostrarErroConta(msg){
+  const erro=$("#erro-conta");
+  if(erro){erro.textContent=msg;erro.style.display="block";}
+  else toast(msg);
+}
+function lerEmailSenha(exigirSenha){
+  const email=($("#ct-email")?$("#ct-email").value:"").trim().toLowerCase();
+  const senha=$("#ct-senha")?$("#ct-senha").value:"";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){mostrarErroConta("Escreva um e-mail válido, ex.: maria@gmail.com.");return null;}
+  if(exigirSenha&&senha.length<6){mostrarErroConta("A senha precisa ter pelo menos 6 letras ou números.");return null;}
+  return {email,senha};
+}
+async function contaCriar(){
+  guardarRascunhoPerfil();
+  const dados=lerEmailSenha(true);if(!dados)return;
+  if(!FB.auth){mostrarErroConta("O online ainda não ligou. Tente de novo em instantes.");return;}
+  try{
+    toast("Criando sua conta...");
+    const atual=FB.auth.currentUser;
+    if(atual&&atual.isAnonymous){
+      const cred=firebase.auth.EmailAuthProvider.credential(dados.email,dados.senha);
+      await atual.linkWithCredential(cred);
+    }else{
+      await FB.auth.createUserWithEmailAndPassword(dados.email,dados.senha);
+    }
+    toast("Conta criada! Agora complete seu perfil aqui embaixo. 🎉");
+    render();
+  }catch(e){mostrarErroConta(erroContaPt(e));}
+}
+async function contaEntrar(){
+  guardarRascunhoPerfil();
+  const dados=lerEmailSenha(true);if(!dados)return;
+  if(!FB.auth){mostrarErroConta("O online ainda não ligou. Tente de novo em instantes.");return;}
+  try{
+    toast("Entrando...");
+    await FB.auth.signInWithEmailAndPassword(dados.email,dados.senha);
+    toast("Bem-vindo de volta! 👋");
+    render();
+  }catch(e){mostrarErroConta(erroContaPt(e));}
+}
+async function contaEsqueci(){
+  guardarRascunhoPerfil();
+  const dados=lerEmailSenha(false);if(!dados)return;
+  if(!FB.auth){mostrarErroConta("O online ainda não ligou. Tente de novo em instantes.");return;}
+  try{
+    await FB.auth.sendPasswordResetEmail(dados.email);
+    toast("Enviamos um link para "+dados.email+" criar uma nova senha. Olhe também o spam.");
+  }catch(e){mostrarErroConta(erroContaPt(e));}
+}
+async function contaSair(){
+  if(!FB.auth)return;
+  try{
+    await FB.auth.signOut();
+    toast("Você saiu da conta. Para anunciar ou conversar, entre de novo.");
+    render();
+  }catch(e){toast("Não deu para sair agora.");}
 }
 function ligarFormPerfil(destino){
   const f=$("#form-perfil");if(!f)return;
@@ -1130,6 +1248,7 @@ function ligarFormPerfil(destino){
     S.perfil={nome,telefone:tel,bairro:$("#pf-bairro").value.trim(),
       cidade:$("#pf-cidade").value.trim()||"Penaforte-CE",aceitou:true};
     LS.gravar("perfil",S.perfil);
+    S.rascunhoPerfil=null;
     toast("Perfil salvo!");
     ir(destino||"config");
   });
@@ -1137,9 +1256,11 @@ function ligarFormPerfil(destino){
 
 /* ---------------- anunciar / editar ---------------- */
 function telaAnunciar(){
-  if(!perfilValido()){
+  if(!podeParticipar()){
     return '<div class="cabecalho-tela"><h2>➕ Anunciar produto</h2></div>'
-      +'<p class="texto-tela">Primeiro, complete seu perfil rapidinho. É ele que aparece para quem quiser comprar de você.</p>'
+      +'<p class="texto-tela">'+(online()&&!logadoConta()
+        ?"Entre com seu e-mail para anunciar. Se ainda não tem conta, crie uma rapidinho aqui embaixo."
+        :"Primeiro, complete seu perfil rapidinho. É ele que aparece para quem quiser comprar de você.")+'</p>'
       +formPerfilHTML("inicio").replace(/<div class="cabecalho-tela">.*?<\/div>/,"");
   }
   const editando=S.editandoId?anuncioPorId(S.editandoId):null;
@@ -1334,6 +1455,7 @@ function telaConfig(){
   +'<div class="item"><h3>👤 Meu perfil</h3>'
   +(perfilValido()
     ?'<p><strong>'+esc(p.nome)+'</strong><br>'+esc(p.bairro||"")+(p.bairro?" &bull; ":"")+esc(p.cidade||"Penaforte-CE")
+      +(logadoConta()&&FB.email?'<br>Conta: '+esc(FB.email):"")
       +(p.telefone?'<br>WhatsApp (privado): '+esc(p.telefone):"")+'</p>'
     :'<p>Perfil ainda não completado. Ele é necessário para anunciar.</p>')
   +'<div class="acoes"><button class="btn primario" data-acao="ir" data-tela="perfil">'
@@ -2410,6 +2532,10 @@ document.addEventListener("click",async ev=>{
     case "admin-aba":S.adminAba=el.dataset.aba;render();break;
     case "admin-sair":S.adminLiberado=false;ir("config");break;
     case "admin-google":adminGoogle();break;
+    case "conta-criar":contaCriar();break;
+    case "conta-entrar":contaEntrar();break;
+    case "conta-esqueci":contaEsqueci();break;
+    case "conta-sair":contaSair();break;
     case "admin-aprovar":mudarStatus(id,"aprovado","Anúncio aprovado e publicado! ✅");break;
     case "admin-rejeitar":mudarStatus(id,"rejeitado","Anúncio rejeitado.");break;
     case "admin-editar":abrirEdicaoAdmin(id);break;
