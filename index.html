@@ -43,12 +43,17 @@ main{padding-bottom:96px}
 /* ---------- carrossel largo ---------- */
 .carrossel{margin:12px 6px 0;border-radius:18px;overflow:hidden;box-shadow:0 3px 12px rgba(15,23,42,.20);touch-action:pan-y}
 .trilho{display:flex;transition:transform .7s ease}
-.slide{min-width:100%;color:#fff;padding:18px;min-height:128px;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;text-align:left;width:100%}
-.slide h2{margin:0;font-size:29px;line-height:1.02;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.slide{min-width:100%;color:#fff;padding:20px;min-height:192px;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;text-align:left;width:100%}
+.slide h2{margin:0;font-size:33px;line-height:1.02;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 .slide h2 span{color:#fde047;display:block}
-.slide p{margin:7px 0 0;font-size:13.5px;font-weight:700}
-.slide .preco-slide{font-size:20px;font-weight:900;margin-top:7px}
-.slide .arte{flex:none;font-size:15px;font-weight:900;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);border-radius:14px;padding:22px 12px;text-align:center}
+.slide p{margin:9px 0 0;font-size:15px;font-weight:700}
+.slide .preco-slide{font-size:24px;font-weight:900;margin-top:9px;display:block;color:#fde047;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.slide .arte{flex:none;font-size:16px;font-weight:900;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);border-radius:16px;padding:34px 14px;text-align:center;max-width:38%}
+.slide.com-foto{padding:0;align-items:stretch;gap:0;overflow:hidden}
+.slide.com-foto .texto-slide{flex:1;padding:20px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.slide .foto-slide{flex:0 0 42%;position:relative;min-height:192px}
+.slide .foto-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slide .foto-slide .cat-foto{position:absolute;left:8px;bottom:8px;background:rgba(15,23,42,.72);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px;letter-spacing:.03em}
 .bolinhas{text-align:center;padding:7px 0 0}
 .bolinhas i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#cbd5e1;margin:0 2px;transition:all .3s}
 .bolinhas i.on{background:var(--azul);width:19px;border-radius:99px}
@@ -788,12 +793,20 @@ function carrosselHTML(){
     if(s.tipo==="anuncie"){
       return '<button class="slide" style="background:linear-gradient(120deg,#15803d,#052e16)" data-acao="ir" data-tela="anunciar">'
         +'<span><h2>Anuncie<span>Grátis!</span></h2><p>Venda mais rápido em Penaforte!</p></span>'
-        +'<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 42v18l44 20V22z" fill="#fff"/><ellipse cx="58" cy="51" rx="10" ry="29" fill="#dc2626"/><ellipse cx="58" cy="51" rx="5" ry="19" fill="#7f1d1d"/><path d="M22 60l6 24a6 6 0 0 0 12-3l-5-18z" fill="#f59e0b"/><path d="M78 30l10-8M82 51h13M78 72l10 8" stroke="#fde047" stroke-width="6" stroke-linecap="round"/></svg></button>';
+        +'<svg width="122" height="122" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 42v18l44 20V22z" fill="#fff"/><ellipse cx="58" cy="51" rx="10" ry="29" fill="#dc2626"/><ellipse cx="58" cy="51" rx="5" ry="19" fill="#7f1d1d"/><path d="M22 60l6 24a6 6 0 0 0 12-3l-5-18z" fill="#f59e0b"/><path d="M78 30l10-8M82 51h13M78 72l10 8" stroke="#fde047" stroke-width="6" stroke-linecap="round"/></svg></button>';
     }
     const a=s.a;
+    const foto=(a.fotos&&a.fotos[0])?a.fotos[0]:"";
+    const texto='<span class="texto-slide"><h2>'+(a.oferta?"Oferta":"Destaque")+'<span>'+(a.oferta?"da Semana!":"da Cidade")+'</span></h2>'
+      +'<p>'+esc(a.titulo)+(a.exemplo?" (exemplo)":"")+'</p><span class="preco-slide">'+precoFmt(a)+'</span></span>';
+    if(foto){
+      return '<button class="slide com-foto" style="background:'+GRADIENTES[i%GRADIENTES.length]+'" data-acao="abrir-anuncio" data-id="'+a.id+'">'
+        +texto
+        +'<span class="foto-slide"><img src="'+foto+'" alt="Foto de '+esc(a.titulo)+'">'
+        +'<span class="cat-foto">'+esc((a.categoria||"").toUpperCase())+'</span></span></button>';
+    }
     return '<button class="slide" style="background:'+GRADIENTES[i%GRADIENTES.length]+'" data-acao="abrir-anuncio" data-id="'+a.id+'">'
-      +'<span><h2>'+(a.oferta?"Oferta":"Destaque")+'<span>'+(a.oferta?"da Semana!":"da Cidade")+'</span></h2>'
-      +'<p>'+esc(a.titulo)+(a.exemplo?" (exemplo)":"")+'</p><span class="preco-slide">'+precoFmt(a)+'</span></span>'
+      +texto
       +'<span class="arte">'+esc((a.categoria||"").toUpperCase())+'</span></button>';
   }).join("");
   return '<div class="carrossel" id="carrossel"><div class="trilho" id="trilho">'+itens+'</div></div>'
@@ -803,21 +816,63 @@ function iniciarCarrossel(){
   pararCarrossel();
   const trilho=$("#trilho");if(!trilho)return;
   const total=trilho.children.length;if(total<2)return;
-  trilho.appendChild(trilho.children[0].cloneNode(true));
-  let i=0,pausado=false;
-  const caixa=$("#carrossel");
-  caixa.addEventListener("touchstart",()=>{pausado=true;},{passive:true});
-  caixa.addEventListener("touchend",()=>{setTimeout(()=>pausado=false,2500);},{passive:true});
+  /* clones nas pontas para girar sem voltar para trás e arrastar nos dois sentidos */
+  trilho.insertBefore(trilho.children[total-1].cloneNode(true),trilho.children[0]);
+  trilho.appendChild(trilho.children[1].cloneNode(true));
+  let pos=1,pausado=false,retomar=null;
+  trilho.style.transition="none";
+  trilho.style.transform="translateX(-100%)";
+  const bolinhas=()=>{const bol=$("#bolinhas");
+    if(bol)[...bol.children].forEach((b,j)=>b.className=j===((pos-1)%total+total)%total?"on":"");};
+  const mostrar=(animar)=>{
+    trilho.style.transition=animar?"transform .7s ease":"none";
+    trilho.style.transform="translateX(-"+(pos*100)+"%)";
+    bolinhas();
+  };
+  const corrigirClone=()=>{
+    if(pos===total+1){pos=1;mostrar(false);}
+    else if(pos===0){pos=total;mostrar(false);}
+  };
+  trilho.addEventListener("transitionend",corrigirClone);
   S.carrosselTimer=setInterval(()=>{
     if(pausado||document.hidden||S.tela!=="inicio")return;
-    i++;trilho.style.transition="transform .7s ease";
-    trilho.style.transform="translateX(-"+(i*100)+"%)";
-    const bol=$("#bolinhas");
-    if(bol)[...bol.children].forEach((b,j)=>b.className=j===(i%total)?"on":"");
-    if(i===total)setTimeout(()=>{
-      trilho.style.transition="none";i=0;trilho.style.transform="translateX(0)";
-    },730);
+    pos++;mostrar(true);
+    if(pos===total+1)setTimeout(corrigirClone,730);
   },4500);
+  /* arrastar com o dedo: esquerda avança, direita volta */
+  const caixa=$("#carrossel");
+  let x0=null,y0=null,dx=0,arrastando=false,suprimirCliqueAte=0;
+  caixa.addEventListener("pointerdown",ev=>{
+    x0=ev.clientX;y0=ev.clientY;dx=0;arrastando=false;
+    pausado=true;clearTimeout(retomar);
+  });
+  caixa.addEventListener("pointermove",ev=>{
+    if(x0===null)return;
+    const mx=ev.clientX-x0,my=ev.clientY-y0;
+    if(!arrastando&&Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my))arrastando=true;
+    if(arrastando){
+      dx=mx;
+      trilho.style.transition="none";
+      trilho.style.transform="translateX(calc(-"+(pos*100)+"% + "+dx+"px))";
+    }
+  });
+  const soltar=()=>{
+    if(x0===null)return;
+    if(arrastando){
+      suprimirCliqueAte=Date.now()+350;
+      if(dx<=-40)pos++;
+      else if(dx>=40)pos--;
+      mostrar(true);
+      if(pos===0||pos===total+1)setTimeout(corrigirClone,730);
+    }
+    x0=null;y0=null;dx=0;arrastando=false;
+    clearTimeout(retomar);retomar=setTimeout(()=>pausado=false,2500);
+  };
+  caixa.addEventListener("pointerup",soltar);
+  caixa.addEventListener("pointercancel",soltar);
+  caixa.addEventListener("click",ev=>{
+    if(Date.now()<suprimirCliqueAte){ev.preventDefault();ev.stopPropagation();}
+  },true);
 }
 function pararCarrossel(){if(S.carrosselTimer){clearInterval(S.carrosselTimer);S.carrosselTimer=null;}}
 
