@@ -1500,8 +1500,13 @@ async function adminGoogle(){
   try{
     const prov=new firebase.auth.GoogleAuthProvider();
     toast("Abrindo o login do Google...");
-    await FB.auth.signInWithRedirect(prov);
-    return;
+    try{await FB.auth.signInWithPopup(prov);}
+    catch(e1){
+      if(e1.code==="auth/popup-blocked"||e1.code==="auth/popup-closed-by-user"||e1.code==="auth/cancelled-popup-request"){
+        await FB.auth.signInWithRedirect(prov);return;
+      }
+      throw e1;
+    }
     FB.uid=FB.auth.currentUser.uid;
     FB.adminOnline=!!(window.PCV_ADMIN_UID&&FB.uid===window.PCV_ADMIN_UID);
     if(FB.adminOnline){escutarAnuncios();escutarDenuncias();toast("Bem-vindo, administrador!");}
