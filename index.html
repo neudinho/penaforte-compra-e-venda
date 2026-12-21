@@ -2277,7 +2277,10 @@ function confirmar(msg,aoConfirmar){
 }
 async function mudarStatus(id,status,msg){
   const a=anuncioPorId(id);if(!a)return;
-  try{await gravarAnuncio({...a,status});toast(msg);render();}
+  try{
+    if(online()&&!a.exemplo){await FB.db.collection("anuncios").doc(a.id).update({status});}
+    else await gravarAnuncio({...a,status});
+    toast(msg);render();}
   catch(e){toast("Não deu para salvar agora: "+(e.code||e.message||"erro"));}
 }
 
