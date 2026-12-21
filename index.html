@@ -1326,10 +1326,8 @@ function telaConfig(){
   +'<div class="lista">'
   +'<div class="item"><div class="estado-online"><span class="ponto'+(online()?" on":"")+'"></span><div>'
   +'<h3>'+(online()?"🌐 Online":"📱 Modo local")+'</h3>'
-  +'<p>'+(online()
-      ?"Os anúncios são compartilhados com todos pelo Firebase."
-      :"Os anúncios ficam salvos só neste aparelho."+(FB.erro?"<br><small>Motivo: "+esc(FB.erro.code||FB.erro.message||String(FB.erro))+"</small>":""))
-  +'</p></div></div></div>'
+  +(online()?"":'<p>Os anúncios ficam salvos só neste aparelho.'+(FB.erro?"<br><small>Motivo: "+esc(FB.erro.code||FB.erro.message||String(FB.erro))+"</small>":"")+'</p>')
+  +'</div></div></div>'
   +'<div class="item"><div class="linha-tema"><div><h3>🌙 Modo noturno</h3>'
   +'<p>'+(document.body.classList.contains("noturno")?"Ligado — fundo escuro, bom para a noite.":"Desligado — fundo claro.")+'</p></div>'
   +'<button class="interruptor'+(document.body.classList.contains("noturno")?" ligado":"")+'" data-acao="alternar-noturno" aria-label="Alternar modo noturno" aria-pressed="'+document.body.classList.contains("noturno")+'"></button></div></div>'
