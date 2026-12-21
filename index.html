@@ -1610,7 +1610,14 @@ function abrirEdicaoAdmin(id){
       status:$("#ae-status").value,
       destaqueDe:de?new Date(de+"T00:00:00").getTime():null,
       destaqueAte:ate?new Date(ate+"T23:59:59").getTime():null};
-    try{await gravarAnuncio(novo);fecharModal();toast("Anúncio atualizado.");render();}
+    try{
+      if(online()&&!a.exemplo){
+        await FB.db.collection("anuncios").doc(a.id).update({
+          titulo:novo.titulo,preco:novo.preco,categoria:novo.categoria,
+          descricao:novo.descricao,status:novo.status,
+          destaqueDe:novo.destaqueDe,destaqueAte:novo.destaqueAte});
+      }else await gravarAnuncio(novo);
+      fecharModal();toast("Anúncio atualizado.");render();}
     catch(e){toast("Não deu para salvar agora: "+(e.code||e.message||"erro"));}
   });
 }
