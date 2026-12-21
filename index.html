@@ -368,7 +368,7 @@ body.noturno .rodape-aviso h3{color:#fdba74}
 </head>
 <body>
 <script>try{var t=localStorage.getItem("pcv_noturno");
-if(t===null?window.matchMedia("(prefers-color-scheme: dark)").matches:JSON.parse(t)===true)
+if(t!==null&&JSON.parse(t)===true)
 document.body.classList.add("noturno");
 if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("termos-pendentes");
 }catch(e){document.body.classList.add("termos-pendentes");}</script>
