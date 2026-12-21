@@ -1494,7 +1494,7 @@ function abrirEdicaoAdmin(id){
       destaqueDe:de?new Date(de+"T00:00:00").getTime():null,
       destaqueAte:ate?new Date(ate+"T23:59:59").getTime():null};
     try{await gravarAnuncio(novo);fecharModal();toast("Anúncio atualizado.");render();}
-    catch(e){toast("Não deu para salvar agora.");}
+    catch(e){toast("Não deu para salvar agora: "+(e.code||e.message||"erro"));}
   });
 }
 async function adminGoogle(){
@@ -2278,7 +2278,7 @@ function confirmar(msg,aoConfirmar){
 async function mudarStatus(id,status,msg){
   const a=anuncioPorId(id);if(!a)return;
   try{await gravarAnuncio({...a,status});toast(msg);render();}
-  catch(e){toast("Não deu para salvar agora.");}
+  catch(e){toast("Não deu para salvar agora: "+(e.code||e.message||"erro"));}
 }
 
 document.addEventListener("click",async ev=>{
