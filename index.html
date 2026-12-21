@@ -372,6 +372,17 @@ body.noturno .chat-enviar input{background:#0f1930}
 .rodape-aviso ul{margin:0;padding-left:18px}
 body.noturno .rodape-aviso{background:#2a1a0c;border-color:#9a3412;color:#fed7aa}
 body.noturno .rodape-aviso h3{color:#fdba74}
+
+/* ---------- faixa de atualizacao do APK ---------- */
+.apk-aviso{position:fixed;z-index:100000;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(94vw,520px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,#1e3a8a,#0b2547);border:3px solid var(--amarelo);color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.apk-aviso[hidden]{display:none}
+.apk-aviso-texto{flex:1 1 220px;min-width:0}
+.apk-aviso-texto strong{display:block;color:#fde047;font-size:18px;line-height:1.2}
+.apk-aviso-texto span{display:block;margin-top:3px;font-weight:600;line-height:1.4;font-size:14px}
+.apk-aviso-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.apk-aviso-acoes button{border:0;border-radius:12px;padding:11px 14px;font-weight:900;font-size:14px}
+#btn-apk-baixar{background:var(--verde);color:#fff}
+#btn-apk-agora-nao{background:rgba(255,255,255,.16);color:#fff}
 </style>
 </head>
 <body>
@@ -426,6 +437,20 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
 
 <div class="modal-fundo" id="modal-fundo"><div class="modal" id="modal-caixa"></div></div>
 <div id="toast" role="status"></div>
+<!-- Faixa de atualizacao do APK: so aparece dentro do aplicativo,
+     quando o apk-version.json publicado traz versao maior que a
+     instalada. No navegador comum ela nunca aparece. -->
+<div class="apk-aviso" id="apk-aviso" role="status" aria-live="polite" hidden>
+  <div class="apk-aviso-texto">
+    <strong>Atualização disponível</strong>
+    <span id="apk-aviso-desc">Tem uma versão nova do aplicativo. É só baixar e instalar por cima.</span>
+  </div>
+  <div class="apk-aviso-acoes">
+    <button id="btn-apk-baixar" type="button">Atualizar agora</button>
+    <button id="btn-apk-agora-nao" type="button">Agora não</button>
+  </div>
+</div>
+
 
 <div id="termos-gate">
   <div class="termos-caixa">
@@ -2662,6 +2687,50 @@ document.addEventListener("keydown",ev=>{
 if(!LS.ler("termos",false)){document.body.classList.add("termos-pendentes");$("#termos-gate").classList.add("aberto");}
 migrarConversas();
 render();
+
+/* ---------- atualizacao do APK (igual a NostalTV) ----------
+   Dentro do aplicativo, a ponte window.PcvAndroid expoe
+   versaoApk(). Ao abrir, busca apk-version.json (sem cache) e
+   compara: se o publicado for maior, mostra a faixa
+   "Atualizacao disponivel". Sem a ponte (navegador), nada
+   aparece. O apk-version.json traz so versionCode/versionName
+   (sem apkUrl): quem baixa e instala e a ponte do APK, pelas
+   partes apk-parte1..4.txt. */
+(function(){
+  var ponte=window.PcvAndroid;
+  if(!ponte||typeof ponte.versaoApk!=="function")return;
+  var instalada;
+  try{instalada=Number(ponte.versaoApk());}catch(e){return;}
+  if(!isFinite(instalada)||instalada<=0)return;
+  var faixa=document.getElementById("apk-aviso");
+  if(!faixa)return;
+  document.getElementById("btn-apk-agora-nao").addEventListener("click",function(){
+    faixa.hidden=true;
+  });
+  document.getElementById("btn-apk-baixar").addEventListener("click",function(){
+    this.textContent="Baixando...";
+    document.getElementById("apk-aviso-desc").textContent=
+      "Baixando a versão nova... quando terminar, é só confirmar a instalação por cima.";
+    try{ponte.baixarEInstalar();}catch(e){}
+  });
+  var url;
+  try{
+    url=new URL("apk-version.json",window.location.href);
+    url.searchParams.set("atualizar",String(Date.now()));
+  }catch(e){return;}
+  fetch(url.toString(),{cache:"no-store",credentials:"same-origin"})
+    .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+    .then(function(dados){
+      var versao=Number(dados&&(dados.versionCode!=null?dados.versionCode:dados.versao));
+      if(!isFinite(versao)||versao<=instalada)return;
+      var nome=dados.versionName||dados.versaoNome||String(versao);
+      document.getElementById("apk-aviso-desc").textContent=
+        "Tem uma versão nova do aplicativo (versão "+nome+"). Toque em Atualizar agora pra baixar e instalar por cima.";
+      faixa.hidden=false;
+    })
+    .catch(function(){/* sem internet/json: silencio */});
+})();
+
 ligarFirebase();
 </script>
 </body>
