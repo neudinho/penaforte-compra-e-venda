@@ -1373,7 +1373,9 @@ function telaAdmin(){
     +'</p>'
     +(online()&&!FB.adminOnline
       ?'<p class="texto-tela">🌐 Online, o administrador de verdade é o UID cadastrado nas regras do Firestore. Entre com o Google do administrador:</p>'
-       +'<div class="lista"><button class="btn primario grande" data-acao="admin-google">Entrar com Google (administrador)</button></div>'
+       +'<div class="lista"><button class="btn primario grande" data-acao="admin-google">Entrar com Google (administrador)</button>'
+       +(FB.erroLogin?'<div class="item"><p>⚠️ Último erro do login: <strong>'+esc(FB.erroLogin)+'</strong></p></div>':"")
+       +'</div>'
       :"")
     +'<form class="formulario" id="form-pin">'
     +'<div class="campo"><label for="pin">PIN</label>'
@@ -1513,7 +1515,8 @@ async function adminGoogle(){
     else toast("Essa conta Google não é a do administrador cadastrado.");
     render();
   }catch(e){
-    toast("Login com Google não abriu: "+(e.code||e.message||"erro")+". No APK ele pode ser bloqueado; tente pelo navegador.");
+    FB.erroLogin=(e.code||e.message||"erro");render();
+    toast("Login com Google não abriu: "+FB.erroLogin);
   }
 }
 
