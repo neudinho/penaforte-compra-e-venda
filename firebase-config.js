@@ -28,4 +28,4 @@ window.FIREBASE_CONFIG = {
 // Como descobrir: README.md, passo 6. Enquanto estiver
 // "COLE_AQUI", ninguém entra como administrador online —
 // o painel continua funcionando com PIN no modo local.
-window.PCV_ADMIN_UID = "COLE_AQUI";
+window.PCV_ADMIN_UID = "uOiWk2W9jJdkn5nZOssQj0ZsUWE2";
