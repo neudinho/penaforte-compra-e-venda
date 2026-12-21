@@ -1499,14 +1499,16 @@ async function adminGoogle(){
   if(!FB.auth){toast("O Firebase ainda não está ligado.");return;}
   try{
     const prov=new firebase.auth.GoogleAuthProvider();
-    await FB.auth.signInWithPopup(prov);
+    toast("Abrindo o login do Google...");
+    await FB.auth.signInWithRedirect(prov);
+    return;
     FB.uid=FB.auth.currentUser.uid;
     FB.adminOnline=!!(window.PCV_ADMIN_UID&&FB.uid===window.PCV_ADMIN_UID);
     if(FB.adminOnline){escutarAnuncios();escutarDenuncias();toast("Bem-vindo, administrador!");}
     else toast("Essa conta Google não é a do administrador cadastrado.");
     render();
   }catch(e){
-    toast("Login com Google não abriu aqui. No APK ele pode ser bloqueado; tente pelo navegador.");
+    toast("Login com Google não abriu: "+(e.code||e.message||"erro")+". No APK ele pode ser bloqueado; tente pelo navegador.");
   }
 }
 
