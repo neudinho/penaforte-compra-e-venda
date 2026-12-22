@@ -59,8 +59,8 @@ main{padding-bottom:96px}
 .bolinhas i.on{background:var(--azul);width:19px;border-radius:99px}
 /* ---------- categorias ---------- */
 .painel{background:#fff;margin:12px 10px 0;border-radius:18px;padding:11px;box-shadow:var(--sombra)}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cat{border:0;border-radius:14px;padding:11px 2px 9px;text-align:center;color:#fff;font-size:12px;font-weight:800;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);line-height:1.15}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.cat{border:0;border-radius:14px;padding:10px 1px 8px;text-align:center;color:#fff;font-size:10.5px;font-weight:800;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);line-height:1.15}
 .cat svg{display:block;margin:0 auto 5px}
 .cat:active{transform:scale(.96)}
 .cat.selecionada{outline:3px solid var(--texto);outline-offset:-3px}
@@ -578,11 +578,13 @@ const CATEGORIAS=[
   {nome:"Roupas",cor:"#dc2626",icone:'<path d="M8.5 4L3 8l3 3 2-1v10h8V10l2 1 3-3-5.5-4a3.5 3.5 0 0 1-7 0z"/>'},
   {nome:"Móveis",cor:"#155e8a",icone:'<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v4H3z"/>'},
   {nome:"Eletrônicos",cor:"#0d9488",icone:'<rect x="5" y="4" width="14" height="11" rx="1.5"/><path d="M2.5 19h19l-1.8-3H4.3z"/>'},
-  {nome:"Esportes",cor:"#ec4899",icone:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2zM12 3v4M20.5 9L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9L9 9.2"/>'}
+  {nome:"Esportes",cor:"#ec4899",icone:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2zM12 3v4M20.5 9L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9L9 9.2"/>'},
+  {nome:"Casa e Cozinha",cor:"#ea580c",icone:'<path d="M4 10h16v3a8 8 0 0 1-16 0zM2 10h20M9 6c0-1.5 1.5-1.5 1.5-3M14 6c0-1.5 1.5-1.5 1.5-3"/>'},
+  {nome:"Beleza",cor:"#c026d3",icone:'<path d="M10 11V5.5C10 3.6 11.8 2 14 2v9M8 11h8v10H8zM8 15h8"/>'}
 ];
-const CATS_FORM=["Veículos","Imóveis","Celulares","Roupas","Móveis","Eletrônicos","Esportes","Outros"];
-const EMOJI_CAT={"Veículos":"🚗","Imóveis":"🏠","Celulares":"📱","Roupas":"👕","Móveis":"🛋️","Eletrônicos":"📺","Esportes":"⚽","Outros":"📦"};
-const CORES_CAT={"Veículos":["#f59e0b","#b45309"],"Imóveis":["#34d399","#047857"],"Celulares":["#a78bfa","#6d28d9"],"Roupas":["#f472b6","#be123c"],"Móveis":["#38bdf8","#155e8a"],"Eletrônicos":["#2dd4bf","#0f766e"],"Esportes":["#4ade80","#15803d"],"Outros":["#94a3b8","#475569"]};
+const CATS_FORM=["Veículos","Imóveis","Celulares","Roupas","Móveis","Eletrônicos","Esportes","Casa e Cozinha","Beleza","Outros"];
+const EMOJI_CAT={"Veículos":"🚗","Imóveis":"🏠","Celulares":"📱","Roupas":"👕","Móveis":"🛋️","Eletrônicos":"📺","Esportes":"⚽","Casa e Cozinha":"🍳","Beleza":"💄","Outros":"📦"};
+const CORES_CAT={"Veículos":["#f59e0b","#b45309"],"Imóveis":["#34d399","#047857"],"Celulares":["#a78bfa","#6d28d9"],"Roupas":["#f472b6","#be123c"],"Móveis":["#38bdf8","#155e8a"],"Eletrônicos":["#2dd4bf","#0f766e"],"Esportes":["#4ade80","#15803d"],"Casa e Cozinha":["#fb923c","#c2410c"],"Beleza":["#e879f9","#a21caf"],"Outros":["#94a3b8","#475569"]};
 
 function fotoExemplo(cat,emoji){
   const c=CORES_CAT[cat]||CORES_CAT.Outros;
