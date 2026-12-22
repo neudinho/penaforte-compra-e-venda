@@ -411,7 +411,8 @@ body.termos-pendentes #papo-btn,body.termos-pendentes #papo-fundo{display:none!i
 .papo-topo{background:linear-gradient(160deg,var(--azul) 52%,#0a7a3d);color:#fff;padding:13px 16px;display:flex;align-items:center;gap:10px}
 .papo-topo h2{margin:0;font-size:18px}
 .papo-topo p{margin:2px 0 0;font-size:12px;opacity:.95}
-.papo-topo .fechar{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:17px;flex:none}
+.papo-topo .som{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:17px;flex:none}
+.papo-topo .fechar{margin-left:0;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:17px;flex:none}
 .papo-aviso{margin:0;padding:9px 14px;background:#fff4e0;color:#8a5a00;font-size:12.5px;font-weight:700;line-height:1.4;border-bottom:1px solid var(--borda)}
 body.noturno .papo-aviso{background:#3a2d10;color:#ffd98a}
 .papo-lista{flex:1;overflow-y:auto;margin:0;padding:12px 10px;display:flex;flex-direction:column;gap:8px}
@@ -500,6 +501,7 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
     <div class="papo-topo">
       <div><h2>💬 Pergunta Aí</h2>
       <p>Tem alguma dúvida? Pergunte! Alguém da comunidade pode saber a resposta</p></div>
+      <button class="som" id="papo-som-btn" data-acao="alternar-som-mensagem" aria-label="Mutar som de mensagem nova" title="Som de mensagem nova ligado">🔊</button>
       <button class="fechar" data-acao="fechar-papo" aria-label="Fechar o Pergunta Aí">✕</button>
     </div>
     <p class="papo-aviso">Atenção: Proibidos xingamentos, ofensas e desrespeito. Quem descumprir as regras poderá ser banido. Vamos manter um ambiente saudável para todos!</p>
@@ -624,7 +626,7 @@ const S={
   consulta:{ids:[],cursor:null,temMais:false,carregando:false,carregada:false,erro:null},
   destaqueIds:[], limiteLocal:20, favBuscados:{}, detalheId:null,
   /* Papo de Penaforte: escuta so com o pop-up aberto */
-  papo:{aberto:false,msgs:[],parar:null,timer:null,dia:null,limpouDia:null,carregando:false,nova:false,conferiuBolinha:false,excluirId:null}
+  papo:{aberto:false,msgs:[],parar:null,timer:null,dia:null,limpouDia:null,carregando:false,nova:false,conferiuBolinha:false,excluirId:null,idsConhecidos:null}
 };
 const PAGINA_ANUNCIOS=20;
 const online=()=>S.anunciosRemotos!==null;
@@ -917,11 +919,25 @@ function docParaConversa(doc){
     criadaEm:ms(d.criadaEm),expiraEm:ms(d.expiraEm),ultimaEm:ms(d.ultimaEm),
     mensagens:(d.mensagens||[]).map(m=>({...m,quando:ms(m.quando)}))};
 }
+let conversasSomBase=null,conversasSomUid=null;
 function escutarConversas(){
   if(!FB.db||!FB.uid)return;
+  if(conversasSomUid!==FB.uid){conversasSomUid=FB.uid;conversasSomBase=null;}
   FB.db.collection("conversas").where("participantes","array-contains",FB.uid)
     .onSnapshot(s=>{
       S.conversasRemotas=s.docs.map(docParaConversa).filter(c=>!conversaVencida(c));
+      /* som so para mensagem nova do outro lado, com o app
+         aberto; a 1a carga vira base e nao toca */
+      const chaves=new Set();
+      let chegouNova=false;
+      S.conversasRemotas.forEach(c=>(c.mensagens||[]).forEach(m=>{
+        const chave=c.id+":"+(m.id||m.quando||"");
+        chaves.add(chave);
+        if(conversasSomBase&&m.autorId!==FB.uid&&!conversasSomBase.has(chave))
+          chegouNova=true;
+      }));
+      if(chegouNova)tocarSomMensagem();
+      conversasSomBase=chaves;
       /* vencidas sao apagadas de vez pelo dono da conversa */
       s.docs.map(docParaConversa).filter(conversaVencida)
         .forEach(c=>FB.db.collection("conversas").doc(c.id).delete().catch(()=>{}));
@@ -1248,6 +1264,59 @@ function telaInicio(){
 }
 
 
+
+/* ---------------- som de mensagem nova ----------------
+   Som curtinho gerado no proprio app (WebAudio, sem arquivo
+   e sem gastar Firebase). So toca depois que a pessoa ja
+   interagiu com a tela (trava do navegador/WebView), so
+   para mensagem nova de outra pessoa, e pode mutar no
+   botao 🔊/🔇 do Pergunta Ai (escolha salva no aparelho). */
+let audioMensagem=null,interagiuNaTela=false,ultimoSomMensagem=0;
+function somMensagemLigado(){return LS.ler("somMensagens",true)!==false;}
+function atualizarBotaoSomPapo(){
+  const b=$("#papo-som-btn");if(!b)return;
+  const ligado=somMensagemLigado();
+  b.textContent=ligado?"🔊":"🔇";
+  b.setAttribute("aria-label",ligado?"Mutar som de mensagem nova":"Ligar som de mensagem nova");
+  b.title=ligado?"Som de mensagem nova ligado":"Som de mensagem nova mutado";
+}
+function prepararAudioMensagem(){
+  interagiuNaTela=true;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    audioMensagem=audioMensagem||new AC();
+    if(audioMensagem.state==="suspended")audioMensagem.resume().catch(()=>{});
+  }catch(e){}
+}
+document.addEventListener("pointerdown",prepararAudioMensagem,{passive:true});
+document.addEventListener("touchstart",prepararAudioMensagem,{passive:true});
+document.addEventListener("keydown",prepararAudioMensagem);
+function tocarSomMensagem(){
+  if(!somMensagemLigado()||!interagiuNaTela)return;
+  const agora=Date.now();
+  if(agora-ultimoSomMensagem<800)return; /* nao duplicar */
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    audioMensagem=audioMensagem||new AC();
+    if(audioMensagem.state==="suspended")audioMensagem.resume().catch(()=>{});
+    if(audioMensagem.state!=="running")return;
+    ultimoSomMensagem=agora;
+    const t=audioMensagem.currentTime;
+    [880,1174.66].forEach((freq,i)=>{
+      const osc=audioMensagem.createOscillator(),ganho=audioMensagem.createGain();
+      osc.type="sine";osc.frequency.value=freq;
+      const inicio=t+i*0.11;
+      ganho.gain.setValueAtTime(0.0001,inicio);
+      ganho.gain.exponentialRampToValueAtTime(0.08,inicio+0.02);
+      ganho.gain.exponentialRampToValueAtTime(0.0001,inicio+0.16);
+      osc.connect(ganho);ganho.connect(audioMensagem.destination);
+      osc.start(inicio);osc.stop(inicio+0.18);
+    });
+  }catch(e){}
+}
+
 /* ---------------- Papo de Penaforte ----------------
    Chat comunitario do dia: ultimas 10 mensagens, so texto
    (120 caracteres, sem links), 1 mensagem a cada 60s.
@@ -1316,6 +1385,7 @@ function pararEscutaPapo(){
 }
 function escutarPapo(){
   pararEscutaPapo();
+  S.papo.idsConhecidos=null; /* 1a carga nao toca som */
   S.papo.dia=diaPapo();S.papo.carregando=true;desenharPapo();
   S.papo.parar=FB.db.collection("papoPenaforte")
     .where("dia","==",S.papo.dia)
@@ -1324,6 +1394,10 @@ function escutarPapo(){
       S.papo.carregando=false;
       S.papo.msgs=s.docs.map(d=>({id:d.id,...d.data()}))
         .sort((a,b)=>(a.criadoEm||0)-(b.criadoEm||0));
+      if(S.papo.idsConhecidos&&S.papo.aberto
+        &&S.papo.msgs.some(m=>m.autorId!==FB.uid&&!S.papo.idsConhecidos.has(m.id)))
+        tocarSomMensagem();
+      S.papo.idsConhecidos=new Set(S.papo.msgs.map(m=>m.id));
       if(S.papo.msgs.length)
         marcarPapoVisto(S.papo.msgs[S.papo.msgs.length-1].criadoEm);
       desenharPapo();
@@ -1378,6 +1452,7 @@ async function conferirBolinhaPapo(){
 }
 function abrirPapo(){
   S.papo.aberto=true;
+  atualizarBotaoSomPapo();
   marcarPapoVisto();
   $("#papo-fundo").classList.add("aberto");
   desenharPapo();
@@ -3348,6 +3423,13 @@ document.addEventListener("click",async ev=>{
     case "fechar-modal":fecharModal();break;
     case "abrir-papo":abrirPapo();break;
     case "fechar-papo":fecharPapo();break;
+    case "alternar-som-mensagem":{
+      const ligado=!somMensagemLigado();
+      LS.gravar("somMensagens",ligado);
+      atualizarBotaoSomPapo();
+      if(ligado)tocarSomMensagem();
+      toast(ligado?"🔊 Som de mensagem ligado":"🔇 Som de mensagem mutado");
+      break;}
     case "papo-apagar":{
       if(!FB.adminOnline)break;
       confirmar("Apagar esta mensagem do Pergunta Aí?",async()=>{
