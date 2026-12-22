@@ -556,13 +556,28 @@ const S={
   editandoId:null, fotosForm:[], estadoForm:"usado",
   carrosselTimer:null, jogoAtual:null, detalheFoto:0,
   perfilAba:"criar", avatarSel:null, rascunhoPerfil:null,
-  avisoPerfil:"", retornoAposPerfil:null
+  avisoPerfil:"", retornoAposPerfil:null,
+  /* otimizacao: vitrine paginada de 20 em 20 */
+  consulta:{ids:[],cursor:null,temMais:false,carregando:false,carregada:false,erro:null},
+  destaqueIds:[], limiteLocal:20, favBuscados:{}, detalheId:null
 };
+const PAGINA_ANUNCIOS=20;
 const online=()=>S.anunciosRemotos!==null;
 function anunciosBase(){return online()?S.anunciosRemotos:S.anunciosLocais;}
 function mostrarExemplos(){
   if(!online())return true;
-  return !S.anunciosRemotos.some(a=>a.status==="aprovado");
+  return S.consulta.carregada&&!S.consulta.ids.length
+    &&!S.busca.trim()&&S.categoria==="Todos";
+}
+/* capa leve: miniatura nova, ou 1a foto dos anuncios antigos */
+function fotoCapa(a){
+  if(a.miniaturaCapa)return a.miniaturaCapa;
+  if(a.fotos&&a.fotos[0])return a.fotos[0];
+  return "";
+}
+function qtdFotosAnuncio(a){
+  if(a.fotos&&a.fotos.length)return a.fotos.length;
+  return a.qtdFotos||(a.miniaturaCapa?1:0);
 }
 function todosAnuncios(){
   const base=anunciosBase();
@@ -716,25 +731,107 @@ function docParaAnuncio(doc){
     destaqueAte:d.destaqueAte&&d.destaqueAte.toMillis?d.destaqueAte.toMillis():d.destaqueAte};
 }
 let pararEscutas=[];
+function juntarAnuncios(lista,origem,substituir){
+  const mapa=new Map();
+  (S.anunciosRemotos||[]).forEach(a=>mapa.set(a.id,a));
+  if(substituir){
+    [...mapa.values()].filter(a=>a._origem===origem)
+      .forEach(a=>mapa.delete(a.id));
+  }
+  lista.forEach(a=>{
+    const antigo=mapa.get(a.id);
+    /* nao perder fotos completas ja baixadas ao reler o anuncio leve */
+    if(antigo&&antigo._fotosCarregadas&&antigo.fotos&&antigo.fotos.length
+       &&!(a.fotos&&a.fotos.length)){
+      a={...a,fotos:antigo.fotos,_fotosCarregadas:true};
+    }
+    mapa.set(a.id,{...a,_origem:origem});
+  });
+  S.anunciosRemotos=[...mapa.values()];
+}
+function anuncioVisivelVitrine(a){
+  if(a.status!=="aprovado"||expirado(a)||estaBloqueado(a))return false;
+  if(S.categoria!=="Todos"&&a.categoria!==S.categoria)return false;
+  const q=S.busca.trim().toLowerCase();
+  if(q&&!(a.titulo+" "+a.descricao+" "+a.categoria+" "+(a.bairro||""))
+      .toLowerCase().includes(q))return false;
+  return true;
+}
+/* Vitrine/busca/categoria: consulta aprovados de 20 em 20 no
+   Firebase (orderBy criadoEm) e junta 20 visiveis por pagina.
+   Exige indice composto: status (crescente) + criadoEm (decrescente). */
+async function buscarPaginaVitrine(reiniciar){
+  if(!online()||!FB.db)return;
+  const c=S.consulta;
+  if(c.carregando)return;
+  if(reiniciar){c.ids=[];c.cursor=null;c.temMais=false;c.carregada=false;c.erro=null;}
+  if(c.carregada&&!c.temMais&&!reiniciar)return;
+  c.carregando=true;
+  if(S.tela==="inicio")render();
+  try{
+    const coletados=[];
+    let esgotou=false;
+    while(coletados.length<PAGINA_ANUNCIOS&&!esgotou){
+      let q=FB.db.collection("anuncios")
+        .where("status","==","aprovado")
+        .orderBy("criadoEm","desc")
+        .limit(PAGINA_ANUNCIOS);
+      if(c.cursor)q=q.startAfter(c.cursor);
+      const snap=await q.get();
+      if(!snap.docs.length){esgotou=true;break;}
+      const anuncios=snap.docs.map(docParaAnuncio);
+      juntarAnuncios(anuncios,"vitrine",false);
+      /* cursor anda documento a documento: se a pagina encher no
+         meio do lote, o resto volta na proxima busca, sem pular
+         nem repetir anuncio */
+      let processouTodos=true;
+      for(let i=0;i<anuncios.length;i++){
+        if(coletados.length>=PAGINA_ANUNCIOS){processouTodos=false;break;}
+        c.cursor=snap.docs[i];
+        const a=anuncios[i];
+        if(anuncioVisivelVitrine(a)&&!c.ids.includes(a.id)
+           &&!coletados.includes(a.id))
+          coletados.push(a.id);
+      }
+      if(processouTodos&&snap.docs.length<PAGINA_ANUNCIOS)esgotou=true;
+    }
+    c.ids=[...c.ids,...coletados];
+    c.temMais=!esgotou;
+    c.carregada=true;
+  }catch(e){
+    c.erro=e;c.carregada=true;c.temMais=false;
+    console.warn("Vitrine nao carregou.",e);
+    toast("Não deu para carregar os anúncios agora. Confira a internet e tente de novo.");
+  }finally{
+    c.carregando=false;
+    if(S.tela==="inicio")render();
+  }
+}
+function recarregarVitrine(){return buscarPaginaVitrine(true);}
 function escutarAnuncios(){
   pararEscutas.forEach(f=>{try{f();}catch(e){}});pararEscutas=[];
   const col=FB.db.collection("anuncios");
-  const juntar=(lista,origem)=>{
-    const outros=(S.anunciosRemotos||[]).filter(a=>a._origem!==origem);
-    const mapa=new Map();
-    [...outros,...lista.map(a=>({...a,_origem:origem}))].forEach(a=>mapa.set(a.id,a));
-    S.anunciosRemotos=[...mapa.values()];
-    render();
-  };
+  const juntar=(lista,origem)=>{juntarAnuncios(lista,origem,true);render();};
+  /* destaques/carrossel: consulta propria */
+  pararEscutas.push(col.where("status","==","aprovado")
+    .where("destaqueAte",">=",Date.now()).limit(20)
+    .onSnapshot(s=>{
+      const lista=s.docs.map(docParaAnuncio).filter(destaqueAtivo)
+        .sort((x,y)=>(y.criadoEm||0)-(x.criadoEm||0));
+      S.destaqueIds=lista.map(a=>a.id);
+      juntar(lista,"destaques");
+    },e=>console.warn(e)));
   if(FB.adminOnline){
+    /* painel: ve todos, inclusive pendentes */
     pararEscutas.push(col.onSnapshot(s=>juntar(s.docs.map(docParaAnuncio),"admin"),
       e=>console.warn(e)));
-  }else{
-    pararEscutas.push(col.where("status","==","aprovado").onSnapshot(
-      s=>juntar(s.docs.map(docParaAnuncio),"publicos"),e=>console.warn(e)));
-    if(FB.uid)pararEscutas.push(col.where("ownerId","==",FB.uid).onSnapshot(
+  }
+  if(FB.uid){
+    /* meus anuncios: consulta propria pelo dono */
+    pararEscutas.push(col.where("ownerId","==",FB.uid).onSnapshot(
       s=>juntar(s.docs.map(docParaAnuncio),"meus"),e=>console.warn(e)));
   }
+  buscarPaginaVitrine(true);
 }
 function escutarDenuncias(){
   if(!FB.db||!FB.adminOnline)return;
@@ -779,27 +876,122 @@ async function gravarConversaOnline(c){
 }
 
 /* ---------------- gravação de anúncios/denúncias ---------------- */
+/* Miniatura da capa: ~600px, alvo ~50 KB, vai junto do anuncio
+   para a vitrine carregar leve. As fotos completas (~900px)
+   ficam em fotosAnuncios/{id} e so baixam ao abrir o anuncio. */
+function gerarMiniatura(dataUrl){
+  return new Promise(ok=>{
+    if(!dataUrl||!/^data:image\/(jpeg|png|webp)/.test(dataUrl)){ok(dataUrl||null);return;}
+    const img=new Image();
+    img.onload=()=>{
+      let larg=img.width,alt=img.height;
+      const MAX=600;
+      if(larg>MAX||alt>MAX){const e=MAX/Math.max(larg,alt);
+        larg=Math.round(larg*e);alt=Math.round(alt*e);}
+      let qualidade=0.72,saida=dataUrl;
+      for(let tentativa=0;tentativa<6;tentativa++){
+        const c=document.createElement("canvas");c.width=larg;c.height=alt;
+        c.getContext("2d").drawImage(img,0,0,larg,alt);
+        saida=c.toDataURL("image/jpeg",qualidade);
+        if(saida.length<=70000)break; /* ~50 KB em base64 */
+        qualidade-=0.12;larg=Math.round(larg*0.85);alt=Math.round(alt*0.85);
+      }
+      ok(saida);
+    };
+    img.onerror=()=>ok(dataUrl);
+    img.src=dataUrl;
+  });
+}
 async function gravarAnuncio(a){
   if(online()){
-    const copia={...a};delete copia.id;delete copia._origem;delete copia.exemplo;
+    const copia={...a};
+    delete copia.id;delete copia._origem;delete copia.exemplo;
+    delete copia._novo;delete copia._fotosAlteradas;delete copia._fotosCarregadas;
     copia.ownerId=a.ownerId&&a.ownerId!==deviceId?a.ownerId:FB.uid;
+    const fotosAlteradas=!!a._novo||!!a._fotosAlteradas;
+    const fotosCompletas=fotosAlteradas?(a.fotos||[]).slice(0,3):null;
+    if(fotosAlteradas){
+      /* formato novo: anuncio leve + fotos em documento separado */
+      copia.fotos=[];
+      copia.qtdFotos=fotosCompletas.length;
+      copia.miniaturaCapa=fotosCompletas.length
+        ?await gerarMiniatura(fotosCompletas[0]):null;
+    }else{
+      /* sem mexer nas fotos: preserva o formato que ja estava
+         (antigo com Base64 no anuncio, ou novo com miniatura) */
+      copia.fotos=a.fotos||[];
+      if(a.miniaturaCapa!==undefined)copia.miniaturaCapa=a.miniaturaCapa;
+      if(a.qtdFotos!==undefined)copia.qtdFotos=a.qtdFotos;
+    }
     const tamanho=JSON.stringify(copia).length;
     if(tamanho>900000)throw new Error("Fotos muito pesadas para enviar. Use fotos menores.");
+    const gravarFotos=async id=>{
+      const ref=FB.db.collection("fotosAnuncios").doc(id);
+      if(fotosCompletas.length){
+        await ref.set({anuncioId:id,ownerId:copia.ownerId,
+          fotos:fotosCompletas,atualizadoEm:Date.now()});
+      }else{
+        const atual=await ref.get();
+        if(atual.exists)await ref.delete();
+      }
+    };
     if(a._novo){
-      const ref=await FB.db.collection("anuncios").add(copia);a.id=ref.id;
+      const ref=await FB.db.collection("anuncios").add(copia);
+      a.id=ref.id;
+      if(fotosCompletas.length){
+        try{await gravarFotos(a.id);}
+        catch(e){
+          /* nao deixar anuncio pendente sem as fotos */
+          try{await ref.delete();}catch(e2){}
+          throw new Error("Não deu para enviar as fotos. Confira a internet e tente de novo.");
+        }
+      }
     }else{
+      /* anuncio primeiro: ele volta para pendente e so entao as
+         fotos trocam (regra do banco: foto de anuncio aprovado
+         nao muda sem nova aprovacao) */
       await FB.db.collection("anuncios").doc(a.id).set(copia,{merge:true});
+      if(fotosAlteradas)await gravarFotos(a.id);
     }
+    a.miniaturaCapa=copia.miniaturaCapa;a.qtdFotos=copia.qtdFotos;
+    if(fotosAlteradas){a.fotos=fotosCompletas;a._fotosCarregadas=true;}
     return a;
   }
+  if((a._novo||a._fotosAlteradas)&&(a.fotos||[]).length&&!a.miniaturaCapa)
+    a.miniaturaCapa=await gerarMiniatura(a.fotos[0]);
+  a.qtdFotos=(a.fotos||[]).length;
   const i=S.anunciosLocais.findIndex(x=>x.id===a.id);
   if(i>=0)S.anunciosLocais[i]=a;else S.anunciosLocais.unshift(a);
   salvarLocais();return a;
 }
+/* Baixa as fotos completas so quando o anuncio e aberto.
+   Anuncio antigo (Base64 no proprio anuncio) ja vem com elas. */
+async function carregarFotosAnuncio(a){
+  if(!a||a.exemplo||!online()||a._fotosCarregadas)return a;
+  if(a.fotos&&a.fotos.length){a._fotosCarregadas=true;return a;}
+  if(!a.qtdFotos)return a;
+  try{
+    const doc=await FB.db.collection("fotosAnuncios").doc(a.id).get();
+    if(doc.exists&&Array.isArray(doc.data().fotos)&&doc.data().fotos.length){
+      a.fotos=doc.data().fotos.slice(0,3);
+      a._fotosCarregadas=true;
+    }
+  }catch(e){console.warn("Fotos do anuncio nao carregaram.",e);}
+  return a;
+}
 async function excluirAnuncio(id){
-  if(online()){await FB.db.collection("anuncios").doc(id).delete();}
+  if(online()){
+    await FB.db.collection("anuncios").doc(id).delete();
+    try{
+      const ref=FB.db.collection("fotosAnuncios").doc(id);
+      const fotos=await ref.get();
+      if(fotos.exists)await ref.delete();
+    }catch(e){console.warn("Foto do anuncio nao apagou.",e);}
+  }
   else{S.anunciosLocais=S.anunciosLocais.filter(a=>a.id!==id);salvarLocais();}
   S.favoritos=S.favoritos.filter(f=>f!==id);salvarFavoritos();
+  S.consulta.ids=S.consulta.ids.filter(x=>x!==id);
+  S.destaqueIds=S.destaqueIds.filter(x=>x!==id);
 }
 async function gravarDenuncia(d){
   if(online()){await FB.db.collection("denuncias").add({...d,denunciante:FB.uid});}
@@ -820,7 +1012,7 @@ function linkAfiliado(a){
 }
 function cardHTML(a,pequeno){
   const fav=S.favoritos.includes(a.id);
-  const foto=a.fotos&&a.fotos[0]?a.fotos[0]:fotoExemplo(a.categoria,EMOJI_CAT[a.categoria]||"📦");
+  const foto=fotoCapa(a)||fotoExemplo(a.categoria,EMOJI_CAT[a.categoria]||"📦");
   return '<div class="card" role="button" tabindex="0" data-acao="abrir-anuncio" data-id="'+a.id+'">'
     +'<div class="foto"><img src="'+foto+'" alt="'+esc(a.titulo)+'" loading="lazy">'
     +(a.exemplo?'<span class="selo-exemplo">EXEMPLO</span>':"")
@@ -831,10 +1023,16 @@ function cardHTML(a,pequeno){
     +'<div class="corpo"><h3>'+esc(a.titulo)+'</h3>'
     +'<div class="local">📍 '+esc(a.bairro||"Penaforte-CE")+'</div></div></div>';
 }
+function anunciosDestaque(){
+  if(online()&&S.destaqueIds.length)
+    return S.destaqueIds.map(anuncioPorId)
+      .filter(a=>a&&a.status==="aprovado"&&destaqueAtivo(a)&&!expirado(a)&&!estaBloqueado(a));
+  return publicos().filter(destaqueAtivo)
+    .sort((x,y)=>(y.criadoEm||0)-(x.criadoEm||0));
+}
 function slidesCarrossel(){
   const slides=[{tipo:"anuncie"}];
-  const dest=publicos().filter(destaqueAtivo)
-    .sort((x,y)=>(y.criadoEm||0)-(x.criadoEm||0)).slice(0,4);
+  const dest=anunciosDestaque().slice(0,4);
   dest.forEach(a=>slides.push({tipo:"anuncio",a}));
   return slides;
 }
@@ -848,7 +1046,7 @@ function carrosselHTML(){
         +'<svg width="122" height="122" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 42v18l44 20V22z" fill="#fff"/><ellipse cx="58" cy="51" rx="10" ry="29" fill="#dc2626"/><ellipse cx="58" cy="51" rx="5" ry="19" fill="#7f1d1d"/><path d="M22 60l6 24a6 6 0 0 0 12-3l-5-18z" fill="#f59e0b"/><path d="M78 30l10-8M82 51h13M78 72l10 8" stroke="#fde047" stroke-width="6" stroke-linecap="round"/></svg></button>';
     }
     const a=s.a;
-    const foto=(a.fotos&&a.fotos[0])?a.fotos[0]:"";
+    const foto=fotoCapa(a);
     const texto='<span class="texto-slide"><h2>'+(a.oferta?"Oferta":"Destaque")+'<span>'+(a.oferta?"da Semana!":"da Cidade")+'</span></h2>'
       +'<p>'+esc(a.titulo)+(a.exemplo?" (exemplo)":"")+'</p><span class="preco-slide">'+precoFmt(a)+'</span></span>';
     if(foto){
@@ -929,6 +1127,13 @@ function iniciarCarrossel(){
 function pararCarrossel(){if(S.carrosselTimer){clearInterval(S.carrosselTimer);S.carrosselTimer=null;}}
 
 function filtrados(){
+  if(online()){
+    /* pagina atual ja veio filtrada da consulta de 20 em 20 */
+    const lista=S.consulta.ids.map(anuncioPorId)
+      .filter(a=>a&&a.status==="aprovado"&&!expirado(a)&&!estaBloqueado(a));
+    if(!lista.length&&mostrarExemplos())return EXEMPLOS.slice();
+    return lista;
+  }
   let lista=publicos();
   if(S.categoria!=="Todos")lista=lista.filter(a=>a.categoria===S.categoria);
   const q=S.busca.trim().toLowerCase();
@@ -936,8 +1141,10 @@ function filtrados(){
   return lista.sort((x,y)=>(y.criadoEm||0)-(x.criadoEm||0));
 }
 function telaInicio(){
-  const dest=publicos().filter(destaqueAtivo).sort((x,y)=>(y.criadoEm||0)-(x.criadoEm||0)).slice(0,3);
-  const lista=filtrados();
+  const dest=anunciosDestaque().slice(0,3);
+  const todosFiltrados=filtrados();
+  const lista=online()?todosFiltrados:todosFiltrados.slice(0,S.limiteLocal);
+  const temMais=online()?S.consulta.temMais:todosFiltrados.length>S.limiteLocal;
   const buscando=S.busca.trim()||S.categoria!=="Todos";
   return ''
   +'<form class="busca" id="form-busca"><input id="campo-busca" type="search" placeholder="Buscar anúncios..." value="'+esc(S.busca)+'" aria-label="Buscar anúncios">'
@@ -953,7 +1160,15 @@ function telaInicio(){
   +(buscando?'<button data-acao="limpar-filtro">Limpar filtro ✕</button>':"")+'</div>'
   +(lista.length
     ?'<div class="grade">'+lista.map(a=>cardHTML(a)).join("")+'</div>'
-    :'<div class="vazio"><strong>Nenhum anúncio aqui ainda</strong>Seja o primeiro a anunciar nessa categoria!<div class="acoes" style="justify-content:center"><button class="btn verde" data-acao="ir" data-tela="anunciar">Anunciar grátis</button></div></div>')
+    :(online()&&S.consulta.carregando
+      ?'<div class="vazio"><strong>Carregando anúncios...</strong>Um instantinho.</div>'
+      :'<div class="vazio"><strong>Nenhum anúncio aqui ainda</strong>Seja o primeiro a anunciar nessa categoria!<div class="acoes" style="justify-content:center"><button class="btn verde" data-acao="ir" data-tela="anunciar">Anunciar grátis</button></div></div>'))
+  +(temMais
+    ?'<div class="acoes" style="justify-content:center;margin:14px 10px 0">'
+     +'<button class="btn primario grande" data-acao="carregar-mais"'
+     +(online()&&S.consulta.carregando?" disabled":"")+'>'
+     +(online()&&S.consulta.carregando?"Carregando...":"Carregar mais")+'</button></div>'
+    :"")
   +'<footer class="rodape-aviso"><h3>⚠️ Atenção: somos apenas uma vitrine</h3>'
   +'<p>O <strong>Penaforte Compra e Venda</strong> é somente uma vitrine de amostras de produtos de moradores da região. Não vendemos nada, não recebemos pagamentos, não fazemos entregas e <strong>não nos responsabilizamos por golpes, prejuízos ou negociações feitas entre comprador e vendedor</strong>.</p>'
   +'<p><strong>Cuide-se:</strong></p><ul>'
@@ -972,24 +1187,35 @@ function abrirModal(html){
   $("#modal-caixa").scrollTop=0;
 }
 function fecharModal(){$("#modal-fundo").classList.remove("aberto");$("#modal-caixa").innerHTML="";}
-function abrirAnuncio(id){
+function abrirAnuncio(id,semContar){
   const a=anuncioPorId(id);if(!a)return;
-  S.detalheFoto=0;
-  if(!a.exemplo&&!meuAnuncio(a)){
+  if(!semContar)S.detalheFoto=0;
+  S.detalheId=id;
+  if(!semContar&&!a.exemplo&&!meuAnuncio(a)){
     a.visualizacoes=(a.visualizacoes||0)+1;
     if(!online())salvarLocais();
   }
-  const fotos=a.fotos&&a.fotos.length?a.fotos:[fotoExemplo(a.categoria,EMOJI_CAT[a.categoria]||"📦")];
+  /* enquanto as fotos completas baixam, mostra a miniatura */
+  const qtd=qtdFotosAnuncio(a);
+  const fotos=a.fotos&&a.fotos.length?a.fotos
+    :(a.miniaturaCapa?[a.miniaturaCapa]:[fotoExemplo(a.categoria,EMOJI_CAT[a.categoria]||"📦")]);
+  if(online()&&a.qtdFotos&&!a._fotosCarregadas){
+    carregarFotosAnuncio(a).then(()=>{
+      if(a._fotosCarregadas&&S.detalheId===id
+         &&$("#modal-fundo").classList.contains("aberto"))
+        abrirAnuncio(id,true);
+    });
+  }
   const fav=S.favoritos.includes(a.id);
   abrirModal(
     '<button class="fechar" data-acao="fechar-modal" aria-label="Fechar">✕</button>'
     +'<div class="galeria"><img id="foto-detalhe" src="'+fotos[0]+'" alt="'+esc(a.titulo)+'">'
     +(a.exemplo?'<span class="selo-exemplo" style="font-size:12px">ANÚNCIO DE EXEMPLO</span>':"")
-    +(fotos.length>1
+    +(qtd>1
       ?'<button class="seta" style="left:10px" data-acao="foto-anterior" data-id="'+a.id+'">‹</button>'
        +'<button class="seta" style="right:10px" data-acao="foto-proxima" data-id="'+a.id+'">›</button>'
        +'<div class="bolinhas" style="position:absolute;left:0;right:0;bottom:8px" id="bolinhas-foto">'
-       +fotos.map((_,i)=>'<i class="'+(i===0?"on":"")+'"></i>').join("")+'</div>':"")
+       +Array.from({length:qtd},(_,i)=>'<i class="'+(i===S.detalheFoto?"on":"")+'"></i>').join("")+'</div>':"")
     +'</div>'
     +'<div class="detalhe-corpo">'
     +statusChip(a)+' <span class="chip aprovado">'+(a.estado==="novo"?"Novo":"Usado")+'</span>'
@@ -1019,9 +1245,12 @@ function abrirAnuncio(id){
     +'</div>');
 }
 function trocarFoto(id,dir){
-  const a=anuncioPorId(id);if(!a||!a.fotos)return;
-  S.detalheFoto=(S.detalheFoto+dir+a.fotos.length)%a.fotos.length;
-  const img=$("#foto-detalhe");if(img)img.src=a.fotos[S.detalheFoto];
+  const a=anuncioPorId(id);if(!a)return;
+  const qtd=qtdFotosAnuncio(a);if(qtd<2)return;
+  S.detalheFoto=(S.detalheFoto+dir+qtd)%qtd;
+  const fotos=a.fotos&&a.fotos.length?a.fotos:[a.miniaturaCapa];
+  const img=$("#foto-detalhe");
+  if(img&&fotos[S.detalheFoto])img.src=fotos[S.detalheFoto];
   const bol=$("#bolinhas-foto");
   if(bol)[...bol.children].forEach((b,j)=>b.className=j===S.detalheFoto?"on":"");
 }
@@ -1636,7 +1865,7 @@ function ligarFormAnuncio(){
     const btn=$("#btn-publicar");btn.disabled=true;btn.textContent="Enviando...";
     const antigo=S.editandoId?anuncioPorId(S.editandoId):null;
     const anuncio={
-      id:antigo?antigo.id:novoId(),_novo:!antigo,
+      id:antigo?antigo.id:novoId(),_novo:!antigo,_fotosAlteradas:true,
       titulo,preco,categoria:$("#an-cat").value,estado:S.estadoForm,
       descricao:desc.value.trim().slice(0,400),
       fotos:[...S.fotosForm],telefone:"",
@@ -1652,6 +1881,7 @@ function ligarFormAnuncio(){
     };
     try{
       await gravarAnuncio(anuncio);
+      if(online())recarregarVitrine();
       S.editandoId=null;S.fotosForm=[];
       abrirModal('<div class="modal-simples" style="text-align:center">'
         +'<div style="font-size:52px">🎉</div><h2>Anúncio enviado!</h2>'
@@ -1690,6 +1920,17 @@ function telaMensagens(){
       +'<div class="acoes" style="justify-content:center"><button class="btn primario" data-acao="ir" data-tela="inicio">Ver anúncios</button></div></div>');
 }
 function telaFavoritos(){
+  if(online()){
+    const faltando=S.favoritos.filter(id=>!anuncioPorId(id)&&!S.favBuscados[id]);
+    if(faltando.length){
+      faltando.forEach(id=>{S.favBuscados[id]=true;});
+      Promise.all(faltando.map(id=>
+        FB.db.collection("anuncios").doc(id).get()
+          .then(doc=>{if(doc.exists)juntarAnuncios([docParaAnuncio(doc)],"favoritos",false);})
+          .catch(()=>{})
+      )).then(()=>{if(S.tela==="favoritos")render();});
+    }
+  }
   const favs=S.favoritos.map(anuncioPorId).filter(a=>a&&a.status==="aprovado"&&!expirado(a));
   return '<div class="cabecalho-tela"><h2>❤️ Favoritos</h2></div>'
   +(favs.length
@@ -1835,7 +2076,7 @@ function telaAdmin(){
   +'<div class="lista"><button class="btn" data-acao="admin-sair">Sair do painel</button></div>';
 }
 function itemAdminAnuncio(a){
-  const foto=a.fotos&&a.fotos[0];
+  const foto=fotoCapa(a);
   return '<div class="item">'
   +(foto?'<img src="'+foto+'" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">':"")
   +'<h3>'+esc(a.titulo)+' &bull; '+precoFmt(a)+'</h3>'
@@ -2704,7 +2945,9 @@ function render(){
     iniciarCarrossel();
     const f=$("#form-busca");
     if(f)f.addEventListener("submit",ev=>{
-      ev.preventDefault();S.busca=$("#campo-busca").value;render();
+      ev.preventDefault();S.busca=$("#campo-busca").value;
+      S.limiteLocal=PAGINA_ANUNCIOS;
+      if(online())buscarPaginaVitrine(true);else render();
     });
   }
   if(S.tela==="anunciar")ligarFormAnuncio();
@@ -2736,6 +2979,7 @@ async function mudarStatus(id,status,msg){
   try{
     if(online()&&!a.exemplo){await FB.db.collection("anuncios").doc(a.id).update({status});}
     else await gravarAnuncio({...a,status});
+    if(online())recarregarVitrine();
     toast(msg);render();}
   catch(e){toast("Não deu para salvar agora: "+(e.code||e.message||"erro"));}
 }
@@ -2769,12 +3013,19 @@ document.addEventListener("click",async ev=>{
     case "aceitar-termos":
       LS.gravar("termos",true);$("#termos-gate").classList.remove("aberto");document.body.classList.remove("termos-pendentes");toast("Bem-vindo ao Penaforte Compra e Venda!");break;
     case "categoria":
-      S.categoria=el.dataset.cat;render();
+      S.categoria=el.dataset.cat;S.limiteLocal=PAGINA_ANUNCIOS;
+      if(online())buscarPaginaVitrine(true);else render();
       {const t=document.querySelector(".titulo-secao");
        if(t&&t.scrollIntoView)t.scrollIntoView({behavior:"smooth",block:"start"});}break;
-    case "limpar-filtro":S.categoria="Todos";S.busca="";render();break;
+    case "limpar-filtro":
+      S.categoria="Todos";S.busca="";S.limiteLocal=PAGINA_ANUNCIOS;
+      if(online())buscarPaginaVitrine(true);else render();break;
+    case "carregar-mais":
+      if(online())buscarPaginaVitrine(false);
+      else{S.limiteLocal+=PAGINA_ANUNCIOS;render();}
+      break;
     case "ver-destaques":{
-      const dest=publicos().filter(destaqueAtivo);
+      const dest=anunciosDestaque();
       abrirModal('<button class="fechar" data-acao="fechar-modal" aria-label="Fechar">✕</button>'
         +'<div class="modal-simples"><h2>⭐ Anúncios em Destaque</h2></div>'
         +'<div class="grade" style="margin-top:0">'+dest.map(a=>cardHTML(a)).join("")+'</div>');
@@ -2807,21 +3058,29 @@ document.addEventListener("click",async ev=>{
     case "virar-capa":{
       const i=Number(el.dataset.i);
       const [f]=S.fotosForm.splice(i,1);S.fotosForm.unshift(f);desenharFotosForm();break;}
-    case "editar-meu":
+    case "editar-meu":{
+      const aEditar=anuncioPorId(id);
+      if(aEditar)await carregarFotosAnuncio(aEditar);
       S.editandoId=id;S.fotosForm=[];fecharModal();S.tela="anunciar";render();
-      window.scrollTo({top:0});break;
+      window.scrollTo({top:0});break;}
     case "cancelar-edicao":S.editandoId=null;S.fotosForm=[];ir("config");break;
     case "marcar-vendido":mudarStatus(id,"vendido","Parabéns pela venda! 🤝");break;
     case "reativar":mudarStatus(id,"pendente","Anúncio reativado e enviado para aprovação.");break;
     case "renovar":{
       const a=anuncioPorId(id);if(!a)break;
-      try{await gravarAnuncio({...a,expiraEm:Date.now()+VALIDADE_DIAS*DIA});
+      try{
+        if(online()&&!a.exemplo)
+          await FB.db.collection("anuncios").doc(a.id)
+            .update({expiraEm:Date.now()+VALIDADE_DIAS*DIA});
+        else await gravarAnuncio({...a,expiraEm:Date.now()+VALIDADE_DIAS*DIA});
+        if(online())recarregarVitrine();
         toast("Renovado por mais 30 dias!");render();}
       catch(e){toast("Não deu para renovar agora.");}
       break;}
     case "excluir-meu":
       confirmar("Excluir este anúncio de vez?",async()=>{
-        try{await excluirAnuncio(id);toast("Anúncio excluído.");render();}
+        try{await excluirAnuncio(id);if(online())recarregarVitrine();
+          toast("Anúncio excluído.");render();}
         catch(e){toast("Não deu para excluir agora.");}
       });break;
     case "abrir-conversa":
