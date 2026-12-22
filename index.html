@@ -237,6 +237,102 @@ body.noturno .avatar-nivel .nivel-ouro{color:#fcd34d}
   .grade3 .card h3{font-size:11.5px}
 }
 
+/* ---------- Passa-Tempo (tudo local, sem Firebase) ---------- */
+.pt-hero{margin:12px 10px 0;border-radius:18px;padding:16px;color:#fff;background:linear-gradient(130deg,#0b5ed7,#0a7a3d 70%);box-shadow:var(--sombra)}
+.pt-hero h3{margin:0;font-size:19px}.pt-hero p{margin:4px 0 0;font-size:13.5px;opacity:.95;line-height:1.45}
+.pt-cats{display:flex;gap:7px;overflow-x:auto;padding:12px 10px 2px;scrollbar-width:none}
+.pt-cats::-webkit-scrollbar{display:none}
+.pt-cat{flex:none;border:1.5px solid var(--borda);background:#fff;color:var(--cinza);border-radius:999px;padding:9px 14px;font-weight:900;font-size:13px}
+.pt-cat.sel{background:var(--azul);border-color:var(--azul);color:#fff}
+.pt-grade{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 10px}
+.pt-card{border:0;border-radius:17px;padding:15px 13px;text-align:left;color:#fff;box-shadow:var(--sombra);min-height:112px;display:flex;flex-direction:column;gap:3px}
+.pt-card:active{transform:scale(.97)}
+.pt-card .pt-icone{font-size:31px;line-height:1.1}
+.pt-card strong{font-size:15.5px;line-height:1.2}
+.pt-card small{font-size:12px;opacity:.92;line-height:1.35}
+.pt-card .pt-tag{margin-top:auto;font-size:10px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.pt-caixa{background:#fff;border-radius:17px;margin:12px 10px;padding:15px;box-shadow:var(--sombra)}
+.pt-caixa h3{margin:0 0 6px;font-size:16px}
+.pt-instrucao{background:#eef6ff;border:1.5px dashed #93c5fd;color:#1e3a5f;border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.5;margin:12px 10px 0}
+.pt-placar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 10px 0}
+.pt-placar span{background:#fff;border-radius:999px;padding:7px 12px;font-weight:900;font-size:13px;box-shadow:var(--sombra)}
+.pt-msg{margin:12px 10px 0;border-radius:14px;padding:12px 14px;font-weight:800;font-size:14.5px;line-height:1.45;display:none}
+.pt-msg.ok{display:block;background:#dcfce7;color:#166534}
+.pt-msg.erro{display:block;background:#fee2e2;color:#991b1b}
+.pt-msg.info{display:block;background:#fef3c7;color:#92400e}
+.pt-opcoes{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.pt-opcao{border:2px solid var(--borda);background:#fbfcfe;border-radius:14px;padding:14px;text-align:left;font-weight:800;font-size:15px;color:var(--texto)}
+.pt-opcao:active{transform:scale(.98)}
+.pt-opcao.certa{background:#dcfce7;border-color:#22c55e;color:#166534}
+.pt-opcao.errada{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.pt-opcao:disabled{opacity:.85}
+.pt-pergunta{font-size:18px;font-weight:900;line-height:1.4;margin:4px 0 2px}
+.pt-escolhas{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.pt-escolha{border:2px solid var(--borda);background:#fbfcfe;border-radius:999px;padding:10px 15px;font-weight:900;color:var(--texto)}
+.pt-escolha.sel{background:var(--azul);border-color:var(--azul);color:#fff}
+.pt-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 10px 0}
+.pt-acoes .btn{flex:1;min-width:130px}
+/* memoria */
+.pt-memoria{display:grid;gap:8px;margin:14px 10px 0}
+.pt-carta{aspect-ratio:1;border:0;border-radius:14px;background:linear-gradient(145deg,#0b5ed7,#0a7a3d);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:var(--sombra);padding:0}
+.pt-carta.aberta{background:#fff;color:var(--texto)}
+.pt-carta.par{background:#dcfce7;outline:3px solid #22c55e}
+/* caca-palavras / sudoku / cruzadas */
+.pt-grade-letras{display:grid;gap:3px;margin:14px 10px 0}
+.pt-letra{aspect-ratio:1;border:0;border-radius:7px;background:#fff;font-weight:900;font-size:15px;padding:0;color:var(--texto);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.pt-letra.sel{background:var(--amarelo);outline:2px solid #b45309}
+.pt-letra.achada{background:#bbf7d0;color:#166534}
+.pt-palavras{display:flex;gap:7px;flex-wrap:wrap;margin:12px 10px 0}
+.pt-palavras span{background:#fff;border-radius:999px;padding:6px 11px;font-weight:900;font-size:13px;box-shadow:var(--sombra)}
+.pt-palavras span.feita{background:#dcfce7;color:#166534;text-decoration:line-through}
+.pt-sudoku{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin:14px 10px 0;background:#94a3b8;padding:3px;border-radius:12px}
+.pt-sudoku button{aspect-ratio:1;border:0;background:#fff;font-size:17px;font-weight:800;padding:0;color:var(--azul-esc)}
+.pt-sudoku button.fixo{color:var(--texto);background:#eef2f7}
+.pt-sudoku button.sel{background:#fde68a;outline:2px solid #b45309}
+.pt-sudoku button.errada{background:#fecaca;color:#991b1b}
+.pt-sudoku button.certa{background:#dcfce7;color:#166534}
+.pt-numeros{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 10px 0}
+.pt-numeros button{border:0;border-radius:12px;background:#fff;box-shadow:var(--sombra);padding:13px 0;font-size:17px;font-weight:900;color:var(--texto)}
+.pt-cruzada{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:14px 10px 0}
+.pt-cruzada .pt-bloco{background:transparent}
+.pt-cruzada .pt-celula{position:relative}
+.pt-cruzada input{width:100%;aspect-ratio:1;border:2px solid #cbd5e1;border-radius:7px;text-align:center;font-size:17px;font-weight:900;text-transform:uppercase;padding:0;background:#fff;color:var(--texto)}
+.pt-cruzada input.certa{border-color:#22c55e;background:#dcfce7}
+.pt-cruzada input.errada{border-color:#ef4444;background:#fee2e2}
+.pt-cruzada .pt-num{position:absolute;top:1px;left:4px;font-size:9px;font-weight:900;color:var(--cinza);pointer-events:none;z-index:1}
+.pt-dicas{margin:12px 10px 0}
+.pt-dicas li{line-height:1.55;font-size:14.5px;margin-bottom:5px}
+/* diferencas */
+.pt-cena{margin:12px 10px 0;background:#fff;border-radius:16px;padding:8px;box-shadow:var(--sombra)}
+.pt-cena svg{width:100%;height:auto;display:block;border-radius:10px}
+.pt-cena .pt-alvo{cursor:pointer}
+/* roleta */
+.pt-roleta-caixa{text-align:center}
+.pt-ponteiro{font-size:28px;line-height:1;color:var(--vermelho)}
+.pt-roleta{width:min(78vw,320px);aspect-ratio:1;border-radius:50%;margin:4px auto 0;position:relative;border:8px solid #fff;box-shadow:0 8px 24px rgba(15,23,42,.25);transition:transform 2.2s cubic-bezier(.12,.8,.16,1)}
+.pt-roleta span{position:absolute;left:50%;top:50%;font-size:27px;transform-origin:0 0}
+.pt-roleta-centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:1000;color:var(--azul-esc);box-shadow:0 3px 10px rgba(0,0,0,.25);font-size:13px;text-align:center}
+body.noturno .pt-cat,body.noturno .pt-caixa,body.noturno .pt-placar span,body.noturno .pt-opcao,body.noturno .pt-escolha,body.noturno .pt-letra,body.noturno .pt-palavras span,body.noturno .pt-numeros button,body.noturno .pt-cena{background:#151f33;color:var(--texto)}
+body.noturno .pt-cat.sel,body.noturno .pt-escolha.sel{background:var(--azul);color:#fff}
+body.noturno .pt-instrucao{background:#17263f;color:#dbeafe;border-color:#2b4a73}
+body.noturno .pt-carta.aberta{background:#24334d}
+body.noturno .pt-sudoku button{background:#1c2a44;color:#93c5fd}
+body.noturno .pt-sudoku button.fixo{background:#111c2e;color:var(--texto)}
+body.noturno .pt-cruzada input{background:#1c2a44;color:var(--texto);border-color:#334155}
+/* radios */
+.pt-radio-lista{margin:12px 10px;display:flex;flex-direction:column;gap:8px}
+.pt-radio{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;border-radius:15px;padding:12px 14px;text-align:left;box-shadow:var(--sombra);color:var(--texto)}
+.pt-radio:active{transform:scale(.98)}
+.pt-radio .pt-radio-play{flex:none;width:44px;height:44px;border-radius:50%;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.pt-radio.tocando{outline:2.5px solid var(--verde)}
+.pt-radio.tocando .pt-radio-play{background:var(--verde)}
+.pt-radio strong{display:block;font-size:15px;line-height:1.25}
+.pt-radio small{color:var(--cinza);font-size:12.5px}
+.pt-radio .pt-ao-vivo{margin-left:auto;flex:none;background:#fee2e2;color:#b91c1c;font-size:10.5px;font-weight:1000;border-radius:999px;padding:4px 9px;letter-spacing:.05em}
+.pt-radio-volume{display:flex;align-items:center;gap:10px;margin:12px 10px 0;background:#fff;border-radius:14px;padding:11px 14px;box-shadow:var(--sombra);font-weight:900}
+.pt-radio-volume input{flex:1;accent-color:var(--verde)}
+body.noturno .pt-radio,body.noturno .pt-radio-volume{background:#151f33;color:var(--texto)}
+
 /* ---------- modo noturno ---------- */
 body{transition:background .25s,color .25s}
 .interruptor{margin-left:auto;width:58px;height:32px;border-radius:999px;border:0;background:#cbd5e1;position:relative;flex:none;transition:background .25s}
@@ -449,7 +545,7 @@ body.noturno .papo-enviar input{background:#0f1930}
 .slide.apoio-slide h2{font-size:29px}
 .slide.apoio-slide h2 span{color:#a7f3ea}
 .apoio-pix-logo{flex:none;background:#fff;border-radius:20px;padding:16px 14px 10px;text-align:center;box-shadow:0 8px 20px rgba(4,47,46,.35)}
-.apoio-pix-logo svg{display:block;margin:0 auto}
+.apoio-pix-logo img{display:block;margin:0 auto}
 .apoio-pix-logo b{display:block;margin-top:4px;color:#0f766e;font-size:24px;line-height:1;letter-spacing:-.02em}
 .apoio-coracao{flex:none;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#f43f5e,#be123c);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(190,18,60,.35)}
 .apoio-modal{text-align:center}
@@ -499,7 +595,7 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
     <button data-acao="ir" data-tela="inicio"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg>Início</button>
     <button data-acao="ir" data-tela="favoritos"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>Favoritos</button>
     <button data-acao="ir" data-tela="anunciar"><span class="mais">+</span>Anunciar</button>
-    <button data-acao="ir" data-tela="jogos"><svg width="25" height="23" viewBox="0 0 28 24" fill="currentColor"><path d="M7 5h14a7 7 0 0 1 6.9 8.2l-.7 3.1a4 4 0 0 1-7 1.9L18.4 16H9.6l-1.8 2.2a4 4 0 0 1-7-1.9L.1 13.2A7 7 0 0 1 7 5zm0 4v2H5v2h2v2h2v-2h2v-2H9V9zm11.5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm3 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Jogos</button>
+    <button data-acao="ir" data-tela="jogos"><svg width="25" height="23" viewBox="0 0 28 24" fill="currentColor"><path d="M7 5h14a7 7 0 0 1 6.9 8.2l-.7 3.1a4 4 0 0 1-7 1.9L18.4 16H9.6l-1.8 2.2a4 4 0 0 1-7-1.9L.1 13.2A7 7 0 0 1 7 5zm0 4v2H5v2h2v2h2v-2h2v-2H9V9zm11.5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm3 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Passa-Tempo</button>
     <button data-acao="ir" data-tela="config"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>Configurações</button>
   </nav>
 </div>
@@ -512,7 +608,7 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
     <button data-acao="ir" data-tela="perfil" id="gaveta-perfil">👤 Entrar / Criar perfil</button>
     <button data-acao="ir" data-tela="favoritos">❤️ Favoritos</button>
     <button data-acao="ir" data-tela="anunciar">➕ Anunciar produto</button>
-    <button data-acao="ir" data-tela="jogos">🕹️ Jogos</button>
+    <button data-acao="ir" data-tela="jogos">🕹️ Passa-Tempo</button>
     <button data-acao="ir" data-tela="mensagens">💬 Mensagens<span class="selo-num" id="selo-mensagens" style="display:none">0</span></button>
     <button data-acao="alternar-noturno">🌙 Modo noturno</button>
     <button data-acao="ir" data-tela="config">⚙️ Configurações</button>
@@ -1259,7 +1355,7 @@ function carrosselHTML(){
       return '<button class="slide apoio-slide" style="background:linear-gradient(120deg,#0d9488,#042f2e)" data-acao="apoio-abrir" aria-label="Ajude a manter o projeto pelo Pix">'
         +'<span><h2>Ajude a manter<span>o projeto!</span></h2><p>❤️ Toque aqui para apoiar com Pix, qualquer valor.</p></span>'
         +'<span class="apoio-pix-logo" aria-hidden="true">'
-        +'<svg width="64" height="64" viewBox="0 0 100 100"><g fill="none" stroke="#32bcad" stroke-width="9" stroke-linejoin="round"><path d="M50 8 L92 50 L50 92 L8 50 Z"/></g><path d="M50 30 L70 50 L50 70 L30 50 Z" fill="#32bcad"/></svg>'
+        +'<img src="data:image/webp;base64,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" width="72" height="72" alt="">'
         +'<b>pix</b></span></button>';
     }
     const a=s.a;
@@ -2867,23 +2963,940 @@ document.addEventListener("click",ev=>{
 
 /* ---------------- joguinhos ---------------- */
 function pararJogo(){pararMusica();pararMusicaMagica();if(S.jogoAtual){S.jogoAtual.parar();S.jogoAtual=null;}}
+/* ---------------- Passa-Tempo ----------------
+   Tudo local (HTML/CSS/JS): nenhum passatempo le ou grava
+   no Firebase/Firestore, sem API externa e sem tempo real.
+   Recordes e preferencias ficam so no aparelho (localStorage). */
+const PT_CATS=["Todos","Joguinhos","Desafios","Curiosidades","Nostalgia anos 90"];
+const PT_CARDS=[
+ {nome:"desafio",icone:"📅",titulo:"Desafio do Dia",desc:"Uma pergunta ou atividade nova todo dia",cor:"linear-gradient(135deg,#f59e0b,#b45309)",cats:["Desafios","Curiosidades"]},
+ {nome:"radios",icone:"📻",titulo:"Rádios",desc:"19 estações ao vivo, do forró às notícias",cor:"linear-gradient(135deg,#b45309,#451a03)",cats:["Nostalgia anos 90","Curiosidades"]},
+ {nome:"quiz",icone:"❓",titulo:"Quiz",desc:"Gerais, futebol, música, TV e Nordeste",cor:"linear-gradient(135deg,#0b5ed7,#083b8a)",cats:["Desafios","Curiosidades","Nostalgia anos 90"]},
+ {nome:"caca",icone:"🔤",titulo:"Caça-Palavras",desc:"Ache as palavras escondidas na grade",cor:"linear-gradient(135deg,#16a34a,#14532d)",cats:["Joguinhos","Desafios"]},
+ {nome:"memoria",icone:"🧠",titulo:"Jogo da Memória",desc:"Vire as cartas e ache os pares",cor:"linear-gradient(135deg,#9333ea,#581c87)",cats:["Joguinhos","Nostalgia anos 90"]},
+ {nome:"diferencas",icone:"👀",titulo:"Encontre as Diferenças",desc:"5 diferenças entre as duas imagens",cor:"linear-gradient(135deg,#0891b2,#164e63)",cats:["Joguinhos","Desafios"]},
+ {nome:"charadas",icone:"🤔",titulo:"Charadas",desc:"Adivinhações pra pensar e rir",cor:"linear-gradient(135deg,#db2777,#831843)",cats:["Curiosidades","Desafios"]},
+ {nome:"sudoku",icone:"🔢",titulo:"Sudoku",desc:"Fácil, médio e difícil, sem pressa",cor:"linear-gradient(135deg,#475569,#0f172a)",cats:["Joguinhos","Desafios"]},
+ {nome:"cruzadas",icone:"✏️",titulo:"Palavras Cruzadas",desc:"Complete a grade com as dicas",cor:"linear-gradient(135deg,#ea580c,#7c2d12)",cats:["Joguinhos","Desafios","Curiosidades"]},
+ {nome:"roleta",icone:"🎡",titulo:"Roleta da Sorte",desc:"Gire e receba uma frase ou desafio",cor:"linear-gradient(135deg,#e11d48,#881337)",cats:["Curiosidades","Desafios"]},
+ {nome:"quemsou",icone:"🎭",titulo:"Quem Sou Eu?",desc:"Adivinhe o personagem pelas dicas",cor:"linear-gradient(135deg,#7c3aed,#312e81)",cats:["Curiosidades","Desafios","Nostalgia anos 90"]}
+];
+const PT_TITULOS={desafio:"📅 Desafio do Dia",quiz:"❓ Quiz",caca:"🔤 Caça-Palavras",
+ memoria:"🧠 Jogo da Memória",diferencas:"👀 Encontre as Diferenças",charadas:"🤔 Charadas",
+ sudoku:"🔢 Sudoku",cruzadas:"✏️ Palavras Cruzadas",roleta:"🎡 Roleta da Sorte",quemsou:"🎭 Quem Sou Eu?",radios:"📻 Rádios"};
+const PT_INSTRUCOES={
+ desafio:"Todo dia tem um desafio novo, escolhido pela data do seu celular. Responda ou faça a atividade e marque como feito para guardar seu recorde neste aparelho.",
+ quiz:"Escolha um tema e responda 6 perguntas. Toque numa resposta: verde é acerto, vermelho é erro. No fim você vê quantas acertou.",
+ caca:"Escolha um tema. Para marcar uma palavra, toque na primeira letra e depois na última letra dela (vale na horizontal, na vertical e na diagonal).",
+ memoria:"Vire duas cartas por vez e tente achar os pares iguais. Quanto menos tentativas, melhor. Escolha o nível para começar.",
+ diferencas:"Compare as duas imagens e toque nas 5 diferenças (pode tocar em qualquer uma das duas). Acerto ganha um círculo verde; toque errado conta como erro.",
+ charadas:"Leia a charada e toque na resposta certa. Se travar, use o botão de ver a resposta.",
+ sudoku:"Complete a grade com números de 1 a 9, sem repetir na linha, na coluna e no quadrado 3×3. Toque numa casa e depois no número. Use Conferir para ver os erros.",
+ cruzadas:"Toque numa casa e digite a letra. Use as dicas horizontais e verticais. Toque em Conferir para ver o que está certo (verde) e errado (vermelho).",
+ roleta:"Toque em Girar e veja onde a roleta para: sai uma frase ou um desafio leve para o dia. Sem apostas e sem dinheiro, é só brincadeira.",
+ radios:"Toque numa estação para ouvir ao vivo e toque de novo para pausar. São as mesmas rádios da NostalTV. Ao sair desta tela, a rádio para sozinha.",
+ quemsou:"Leia as dicas e adivinhe o personagem. Pedir mais dica ajuda, mas vale menos pontos. Toque no nome que você acha que é."
+};
+let PT={cat:"Todos",nome:null,fase:"inicio",msg:"",msgTipo:""};
+function ptEmbaralhar(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ptMsg(texto,tipo){PT.msg=texto||"";PT.msgTipo=tipo||"info";}
+function ptSom(ok){try{somJogo(ok?"ponto":"fim");}catch(e){}}
+function ptRecorde(chave){return LS.ler("pt_"+chave,null);}
+function ptSalvarRecorde(chave,valor){LS.gravar("pt_"+chave,valor);}
+
 function telaJogos(){
-  return '<div class="cabecalho-tela"><h2>🕹️ Jogos</h2></div>'
-  +'<section class="joguinhos" style="margin:12px 10px 0"><h3>🕹️ Joguinhos</h3><p>Três clássicos pra passar o tempo. Toque para jogar!</p>'
-  +'<div class="jogos-linha">'
-  +'<button class="jogo-btn" data-acao="jogar" data-jogo="tetris"><span class="arte"><svg width="46" height="42" viewBox="0 0 44 40"><rect x="2" y="24" width="12" height="12" fill="#38bdf8"/><rect x="15" y="24" width="12" height="12" fill="#facc15"/><rect x="15" y="11" width="12" height="12" fill="#f472b6"/><rect x="28" y="24" width="12" height="12" fill="#4ade80"/></svg></span>Tetris</button>'
-  +'<button class="jogo-btn" data-acao="jogar" data-jogo="arkanoid"><span class="arte"><svg width="48" height="42" viewBox="0 0 46 40"><rect x="2" y="3" width="12" height="7" fill="#f87171"/><rect x="16" y="3" width="12" height="7" fill="#facc15"/><rect x="30" y="3" width="12" height="7" fill="#38bdf8"/><circle cx="27" cy="22" r="4" fill="#fff"/><rect x="13" y="33" width="22" height="5" rx="2" fill="#4ade80"/></svg></span>Arkanoid</button>'
-  +'<button class="jogo-btn" data-acao="jogar" data-jogo="flappy"><span class="arte" style="font-size:38px">🧹</span>Voo Mágico</button>'
-  +'</div></section>'
-  +'<div class="lista">'
-  +'<div class="item"><h3>🧱 Tetris</h3><p>Encaixe os blocos e complete linhas.</p>'
-  +'<div class="acoes"><button class="btn primario" data-acao="jogar" data-jogo="tetris">Jogar Tetris</button></div></div>'
-  +'<div class="item"><h3>🏓 Arkanoid</h3><p>Rebata a bolinha e quebre todos os tijolos.</p>'
-  +'<div class="acoes"><button class="btn primario" data-acao="jogar" data-jogo="arkanoid">Jogar Arkanoid</button></div></div>'
-  +'<div class="item"><h3>🧹 Voo Mágico</h3><p>Flappy em 3D: voe de vassoura entre as torres do castelo.</p>'
-  +'<div class="acoes"><button class="btn primario" data-acao="jogar" data-jogo="flappy">Jogar Voo Mágico</button></div></div>'
+  const cat=PT.cat||"Todos";
+  const cards=PT_CARDS.filter(c=>cat==="Todos"||c.cats.includes(cat));
+  const mostrarClassicos=cat==="Todos"||cat==="Joguinhos"||cat==="Nostalgia anos 90";
+  return '<div class="cabecalho-tela"><h2>🕹️ Passa-Tempo</h2></div>'
+  +'<div class="pt-hero"><h3>🎉 Diversão rapidinha</h3>'
+  +'<p>Joguinhos, desafios e curiosidades que funcionam no seu celular, sem gastar internet.</p></div>'
+  +'<div class="pt-cats">'+PT_CATS.map(c=>'<button class="pt-cat'+(cat===c?" sel":"")+'" data-acao="pt-cat" data-cat="'+c+'">'+c+'</button>').join("")+'</div>'
+  +(mostrarClassicos
+    ?'<section class="joguinhos" style="margin:12px 10px 0"><h3>🕹️ Clássicos</h3><p>Tetris, Arkanoid e Voo Mágico, como antes.</p>'
+     +'<div class="jogos-linha">'
+     +'<button class="jogo-btn" data-acao="jogar" data-jogo="tetris"><span class="arte"><svg width="46" height="42" viewBox="0 0 44 40"><rect x="2" y="24" width="12" height="12" fill="#38bdf8"/><rect x="15" y="24" width="12" height="12" fill="#facc15"/><rect x="15" y="11" width="12" height="12" fill="#f472b6"/><rect x="28" y="24" width="12" height="12" fill="#4ade80"/></svg></span>Tetris</button>'
+     +'<button class="jogo-btn" data-acao="jogar" data-jogo="arkanoid"><span class="arte"><svg width="48" height="42" viewBox="0 0 46 40"><rect x="2" y="3" width="12" height="7" fill="#f87171"/><rect x="16" y="3" width="12" height="7" fill="#facc15"/><rect x="30" y="3" width="12" height="7" fill="#38bdf8"/><circle cx="27" cy="22" r="4" fill="#fff"/><rect x="13" y="33" width="22" height="5" rx="2" fill="#4ade80"/></svg></span>Arkanoid</button>'
+     +'<button class="jogo-btn" data-acao="jogar" data-jogo="flappy"><span class="arte" style="font-size:38px">🧹</span>Voo Mágico</button>'
+     +'</div></section>'
+    :"")
+  +'<div class="pt-grade">'+cards.map(c=>
+     '<button class="pt-card" style="background:'+c.cor+'" data-acao="pt-abrir" data-nome="'+c.nome+'">'
+     +'<span class="pt-icone">'+c.icone+'</span><strong>'+c.titulo+'</strong><small>'+c.desc+'</small>'
+     +'<span class="pt-tag">'+c.cats[0]+'</span></button>').join("")+'</div>';
+}
+function ptAbrir(nome){
+  PT={cat:PT.cat||"Todos",nome:nome,fase:"inicio",msg:"",msgTipo:""};
+  if(nome==="quiz")PT.tema="Conhecimentos Gerais";
+  if(nome==="caca")PT.tema="Animais";
+  if(nome==="memoria")PT.nivel="facil";
+  if(nome==="sudoku")PT.nivel="facil";
+  if(nome==="roleta"){PT.fase="jogo";PT.angulo=0;PT.girando=false;PT.resultado="";}
+  if(nome==="desafio")ptPrepararDesafio();
+  if(nome==="radios"){PT.fase="jogo";PT.radioAtual=null;PT.radioTocando=false;PT.radioCarregando=false;}
+  S.tela="passatempo";render();window.scrollTo({top:0});
+}
+function telaPassatempo(){
+  const nome=PT.nome||"quiz";
+  const corpo={quiz:ptQuizHTML,caca:ptCacaHTML,memoria:ptMemoriaHTML,diferencas:ptDiferencasHTML,
+    charadas:ptCharadasHTML,sudoku:ptSudokuHTML,cruzadas:ptCruzadasHTML,roleta:ptRoletaHTML,
+    quemsou:ptQuemSouHTML,desafio:ptDesafioHTML,radios:ptRadioHTML}[nome]||ptQuizHTML;
+  return '<div class="cabecalho-tela"><button class="voltar" data-acao="ir" data-tela="jogos" aria-label="Voltar ao Passa-Tempo">‹</button>'
+  +'<h2>'+PT_TITULOS[nome]+'</h2></div>'
+  +'<div class="pt-instrucao">💡 '+PT_INSTRUCOES[nome]+'</div>'
+  +(PT.msg?'<div class="pt-msg '+PT.msgTipo+'">'+esc(PT.msg)+'</div>':"")
+  +corpo()
+  +'<div class="pt-acoes"><button class="btn" data-acao="ir" data-tela="jogos">‹ Voltar</button>'
+  +(nome!=="desafio"&&nome!=="radios"?'<button class="btn amarelo" data-acao="pt-acao" data-op="reiniciar">↻ Reiniciar</button>':"")
   +'</div>';
 }
+function ptEscolhas(opcoes,atual,op){
+  return '<div class="pt-escolhas">'+opcoes.map(o=>
+    '<button class="pt-escolha'+(atual===o[0]?" sel":"")+'" data-acao="pt-acao" data-op="'+op+'" data-valor="'+esc(o[0])+'">'+esc(o[1])+'</button>').join("")+'</div>';
+}
+
+/* ---------- quiz ---------- */
+const PT_QUIZ={
+"Conhecimentos Gerais":[
+ ["Qual é a capital do Brasil?",["São Paulo","Brasília","Rio de Janeiro","Salvador"],1],
+ ["Qual planeta é conhecido como planeta vermelho?",["Vênus","Júpiter","Marte","Saturno"],2],
+ ["Quantos lados tem um triângulo?",["3","4","5","6"],0],
+ ["Qual é o maior oceano do mundo?",["Atlântico","Índico","Ártico","Pacífico"],3],
+ ["Em que ano foi a Independência do Brasil?",["1500","1822","1889","1960"],1],
+ ["Misturando azul com amarelo, que cor aparece?",["Roxo","Laranja","Verde","Rosa"],2]],
+"Futebol":[
+ ["Quantos jogadores de cada time ficam em campo?",["9","10","11","12"],2],
+ ["De quantos em quantos anos acontece a Copa do Mundo?",["2 anos","3 anos","4 anos","5 anos"],2],
+ ["Quantas Copas do Mundo o Brasil já ganhou?",["3","4","5","6"],2],
+ ["Qual jogador pode pegar a bola com a mão na área?",["Atacante","Goleiro","Zagueiro","Juiz"],1],
+ ["O que acontece com quem recebe cartão vermelho?",["Ganha um gol","Sai do jogo","Vira capitão","Troca de camisa"],1],
+ ["A que distância fica a marca do pênalti do gol?",["7 metros","9 metros","11 metros","15 metros"],2]],
+"Música":[
+ ["Quem é o Rei do Baião?",["Luiz Gonzaga","Roberto Carlos","Caetano Veloso","Tim Maia"],0],
+ ["Quantas cordas tem um violão comum?",["4","5","6","7"],2],
+ ["Quais instrumentos formam o trio do forró pé de serra?",["Violão, bateria e piano","Sanfona, zabumba e triângulo","Flauta, tambor e sino","Guitarra, baixo e teclado"],1],
+ ["Quantas notas tem a escala musical básica?",["5","6","7","8"],2],
+ ["A sanfona também é conhecida como...",["Acordeão","Bandolim","Cavaquinho","Rabeca"],0],
+ ["Qual ritmo nasceu no Nordeste e anima o São João?",["Samba","Forró","Tango","Rock"],1]],
+"Televisão":[
+ ["Qual personagem mora num barril?",["Chaves","Chapolin","Seu Madruga","Kiko"],0],
+ ["Quem criou a Turma da Mônica?",["Ziraldo","Maurício de Sousa","Monteiro Lobato","Chico Bento"],1],
+ ["Qual desenho tem uma esponja que mora no fundo do mar?",["Bob Esponja","Procurando Nemo","A Pequena Sereia","Shark Tale"],0],
+ ["O Sítio do Picapau Amarelo foi criado por...",["Machado de Assis","Jorge Amado","Monteiro Lobato","Érico Veríssimo"],2],
+ ["Qual herói se veste de morcego?",["Super-Homem","Homem-Aranha","Batman","Flash"],2],
+ ["Qual rato de desenho usa luvas brancas?",["Pernalonga","Mickey","Tom","Jerry"],1]],
+"Cultura Nordestina":[
+ ["Qual é a capital do Ceará?",["Natal","Fortaleza","Recife","João Pessoa"],1],
+ ["Penaforte fica em qual estado?",["Pernambuco","Paraíba","Ceará","Piauí"],2],
+ ["Qual festa de junho é a mais famosa do Nordeste?",["Carnaval","São João","Réveillon","Páscoa"],1],
+ ["O baião de dois é feito principalmente de...",["Arroz e feijão","Milho e queijo","Peixe e farinha","Carne e macarrão"],0],
+ ["Qual rio é chamado de Velho Chico?",["Rio Amazonas","Rio Paraná","Rio São Francisco","Rio Tocantins"],2],
+ ["Como se chama o chapéu de couro típico do vaqueiro nordestino?",["Boné","Chapéu de couro","Boina","Capacete"],1]]
+};
+function ptQuizHTML(){
+  if(PT.fase==="inicio"){
+    const rec=ptRecorde("quiz_"+PT.tema);
+    return '<div class="pt-caixa"><h3>Escolha o tema</h3>'
+    +ptEscolhas(Object.keys(PT_QUIZ).map(t=>[t,t]),PT.tema,"quiz-tema")
+    +(rec!=null?'<p>🏆 Seu recorde neste tema: <b>'+rec+' de 6</b></p>':"")
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="quiz-comecar">Começar o quiz</button></div>';
+  }
+  if(PT.fase==="fim"){
+    return '<div class="pt-caixa" style="text-align:center"><h3>'+(PT.pontos>=5?"🎉 Mandou bem!":PT.pontos>=3?"👏 Bom jogo!":"💪 Valeu a tentativa!")+'</h3>'
+    +'<p class="pt-pergunta">Você acertou '+PT.pontos+' de '+PT.perguntas.length+'</p>'
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="quiz-comecar">Jogar de novo</button>'
+    +'<div class="acoes" style="justify-content:center"><button class="btn" data-acao="pt-acao" data-op="inicio">Trocar de tema</button></div></div>';
+  }
+  const q=PT.perguntas[PT.i];
+  return '<div class="pt-placar"><span>Pergunta '+(PT.i+1)+' de '+PT.perguntas.length+'</span><span>⭐ Acertos: '+PT.pontos+'</span></div>'
+  +'<div class="pt-caixa"><p class="pt-pergunta">'+esc(q[0])+'</p><div class="pt-opcoes">'
+  +q[1].map((o,j)=>{
+     let cls="pt-opcao";
+     if(PT.respondida!=null){if(j===q[2])cls+=" certa";else if(j===PT.respondida)cls+=" errada";}
+     return '<button class="'+cls+'" data-acao="pt-acao" data-op="quiz-responder" data-valor="'+j+'"'+(PT.respondida!=null?" disabled":"")+'>'+esc(o)+'</button>';
+   }).join("")
+  +'</div>'
+  +(PT.respondida!=null?'<div class="acoes"><button class="btn primario grande" data-acao="pt-acao" data-op="quiz-proxima">'
+     +(PT.i+1>=PT.perguntas.length?"Ver resultado":"Próxima pergunta")+'</button></div>':"")
+  +'</div>';
+}
+
+/* ---------- charadas ---------- */
+const PT_CHARADAS=[
+ ["O que é, o que é: tem dentes, mas não morde?",["Pente","Garfo","Serra","Escova"],0],
+ ["O que é, o que é: quanto mais se tira, maior fica?",["Buraco","Bolo","Corda","Rio"],0],
+ ["O que é, o que é: cai em pé e corre deitado?",["Chuva","Vento","Rio","Sombra"],0],
+ ["O que é, o que é: tem cabeça e tem dente, mas não é bicho nem gente?",["Alho","Cebola","Prego","Martelo"],0],
+ ["O que é, o que é: anda com os pés na cabeça?",["Piolho","Chapéu","Formiga","Caracol"],0],
+ ["O que é, o que é: enche a casa, mas não ocupa lugar?",["Luz","Fumaça","Móvel","Cortina"],0],
+ ["O que é, o que é: tem pescoço, mas não tem cabeça?",["Garrafa","Girafa","Camisa","Violão"],0],
+ ["O que é, o que é: quanto mais seca, mais molha?",["Toalha","Esponja","Sabão","Areia"],0],
+ ["O que é, o que é: tem olhos, mas não enxerga?",["Agulha","Boneca","Batata","Peixe"],0],
+ ["O que é, o que é: corre sem ter pernas?",["Água do rio","Cavalo","Bicicleta","Relógio"],0],
+ ["O que é, o que é: tem coroa, mas não é rei?",["Abacaxi","Princesa","Dente","Moeda"],0],
+ ["O que é, o que é: vive caindo, mas nunca se machuca?",["Chuva","Criança","Folha","Bola"],0]
+];
+function ptCharadasHTML(){
+  if(PT.fase==="inicio"){
+    const rec=ptRecorde("charadas");
+    return '<div class="pt-caixa"><h3>🤔 Pronto para pensar?</h3>'
+    +'<p>São 6 charadas por rodada, sorteadas do nosso baú.</p>'
+    +(rec!=null?'<p>🏆 Seu recorde: <b>'+rec+' de 6</b></p>':"")
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="charadas-comecar">Começar</button></div>';
+  }
+  if(PT.fase==="fim"){
+    return '<div class="pt-caixa" style="text-align:center"><h3>🎉 Fim da rodada!</h3>'
+    +'<p class="pt-pergunta">Você acertou '+PT.pontos+' de '+PT.itens.length+'</p>'
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="charadas-comecar">Outras charadas</button></div>';
+  }
+  const c=PT.itens[PT.i];
+  return '<div class="pt-placar"><span>Charada '+(PT.i+1)+' de '+PT.itens.length+'</span><span>⭐ Acertos: '+PT.pontos+'</span></div>'
+  +'<div class="pt-caixa"><p class="pt-pergunta">'+esc(c.q)+'</p><div class="pt-opcoes">'
+  +c.opcoes.map((o,j)=>{
+     let cls="pt-opcao";
+     if(PT.respondida!=null){if(o===c.certa)cls+=" certa";else if(j===PT.respondida)cls+=" errada";}
+     return '<button class="'+cls+'" data-acao="pt-acao" data-op="charadas-responder" data-valor="'+j+'"'+(PT.respondida!=null?" disabled":"")+'>'+esc(o)+'</button>';
+   }).join("")
+  +'</div>'
+  +(PT.respondida==null
+     ?'<div class="acoes"><button class="btn" data-acao="pt-acao" data-op="charadas-revelar">👀 Ver a resposta</button></div>'
+     :'<div class="acoes"><button class="btn primario grande" data-acao="pt-acao" data-op="charadas-proxima">'
+      +(PT.i+1>=PT.itens.length?"Ver resultado":"Próxima charada")+'</button></div>')
+  +'</div>';
+}
+
+/* ---------- quem sou eu ---------- */
+const PT_QUEM=[
+ ["Chaves",["Moro numa vila e vivo com fome","Meu esconderijo preferido é um barril","Digo: foi sem querer querendo!"],["Chaves","Kiko","Seu Madruga","Chapolin"]],
+ ["Mickey",["Sou um rato famoso de desenho","Uso luvas brancas e calção vermelho","Minha namorada é a Minnie"],["Pernalonga","Mickey","Pateta","Pato Donald"]],
+ ["Bob Esponja",["Moro no fundo do mar","Minha casa é um abacaxi","Trabalho fazendo hambúrguer de siri"],["Nemo","Patrick","Bob Esponja","Lula Molusco"]],
+ ["Batman",["Não tenho superpoder, uso inteligência e apetrechos","Meu símbolo é um morcego","Protejo a cidade de Gotham"],["Super-Homem","Batman","Flash","Aquaman"]],
+ ["Mônica",["Uso vestido vermelho","Carrego um coelhinho de pelúcia","Sou a dona da rua do bairro do Limoeiro"],["Magali","Mônica","Cebolinha","Cascão"]],
+ ["Pica-Pau",["Sou um pássaro de topete vermelho","Minha risada é inconfundível","Vivo aprontando com o Zeca Urubu"],["Pica-Pau","Pernalonga","Frajola","Piu-Piu"]],
+ ["Scooby-Doo",["Sou um cachorro medroso","Adoro biscoitos Scooby","Ando numa van com a turma que desvenda mistérios"],["Pluto","Scooby-Doo","Bidu","Rex"]],
+ ["Homem-Aranha",["Fui picado por uma aranha","Solto teias e escalo paredes","Meu nome é Peter Parker"],["Batman","Homem de Ferro","Homem-Aranha","Hulk"]],
+ ["Saci",["Faço travessuras no sítio","Uso gorro vermelho e tenho uma perna só","Apareço num redemoinho de vento"],["Curupira","Saci","Boitatá","Iara"]],
+ ["Emília",["Sou uma boneca de pano que fala","Moro no Sítio do Picapau Amarelo","Tenho cabelo feito de fios amarelos"],["Narizinho","Emília","Cuca","Dona Benta"]]
+];
+function ptQuemSouHTML(){
+  if(PT.fase==="inicio"){
+    const rec=ptRecorde("quemsou");
+    return '<div class="pt-caixa"><h3>🎭 Adivinhe o personagem</h3>'
+    +'<p>São 5 personagens por rodada. Começa com 1 dica valendo 3 pontos; cada dica a mais vale 1 ponto a menos.</p>'
+    +(rec!=null?'<p>🏆 Seu recorde: <b>'+rec+' pontos</b></p>':"")
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="quem-comecar">Começar</button></div>';
+  }
+  if(PT.fase==="fim"){
+    return '<div class="pt-caixa" style="text-align:center"><h3>🎉 Fim da rodada!</h3>'
+    +'<p class="pt-pergunta">Você fez '+PT.pontos+' pontos</p>'
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="quem-comecar">Jogar de novo</button></div>';
+  }
+  const c=PT.itens[PT.i];
+  return '<div class="pt-placar"><span>Personagem '+(PT.i+1)+' de '+PT.itens.length+'</span><span>⭐ Pontos: '+PT.pontos+'</span></div>'
+  +'<div class="pt-caixa"><h3>Dicas:</h3><ul class="pt-dicas" style="margin-left:0;padding-left:20px">'
+  +c.dicas.slice(0,PT.dicas).map(d=>'<li>'+esc(d)+'</li>').join("")+'</ul>'
+  +(PT.respondida==null&&PT.dicas<3?'<div class="acoes"><button class="btn" data-acao="pt-acao" data-op="quem-dica">💡 Mais uma dica (vale '+(3-PT.dicas)+' ponto'+(3-PT.dicas>1?"s":"")+')</button></div>':"")
+  +'<div class="pt-opcoes">'
+  +c.opcoes.map((o,j)=>{
+     let cls="pt-opcao";
+     if(PT.respondida!=null){if(o===c.nome)cls+=" certa";else if(j===PT.respondida)cls+=" errada";}
+     return '<button class="'+cls+'" data-acao="pt-acao" data-op="quem-responder" data-valor="'+j+'"'+(PT.respondida!=null?" disabled":"")+'>'+esc(o)+'</button>';
+   }).join("")
+  +'</div>'
+  +(PT.respondida!=null?'<div class="acoes"><button class="btn primario grande" data-acao="pt-acao" data-op="quem-proxima">'
+     +(PT.i+1>=PT.itens.length?"Ver resultado":"Próximo personagem")+'</button></div>':"")
+  +'</div>';
+}
+
+/* ---------- jogo da memoria ---------- */
+const PT_MEMORIA_EMOJIS=["🍎","🚗","🐶","⚽","🌻","🎸","🐠","🍓","🚲","🦋","🍦","🎈"];
+const PT_NIVEIS=[["facil","Fácil"],["medio","Médio"],["dificil","Difícil"]];
+function ptMemoriaHTML(){
+  if(PT.fase==="inicio"){
+    const rec=ptRecorde("memoria_"+PT.nivel);
+    return '<div class="pt-caixa"><h3>Escolha o nível</h3>'
+    +ptEscolhas(PT_NIVEIS,PT.nivel,"memoria-nivel")
+    +'<p>'+(PT.nivel==="facil"?"6 pares (12 cartas)":PT.nivel==="medio"?"8 pares (16 cartas)":"12 pares (24 cartas)")+'</p>'
+    +(rec!=null?'<p>🏆 Recorde neste nível: <b>'+rec+' tentativas</b></p>':"")
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="memoria-comecar">Começar</button></div>';
+  }
+  const cols=PT.nivel==="facil"?3:4;
+  return '<div class="pt-placar"><span>🎯 Tentativas: '+PT.tentativas+'</span><span>✅ Pares: '+PT.pares+' de '+PT.totalPares+'</span></div>'
+  +'<div class="pt-memoria" style="grid-template-columns:repeat('+cols+',1fr)">'
+  +PT.cartas.map((c,i)=>{
+     const aberta=c.aberta||c.par;
+     return '<button class="pt-carta'+(c.par?" par":aberta?" aberta":"")+'" data-acao="pt-acao" data-op="memoria-virar" data-valor="'+i+'" aria-label="Carta '+(i+1)+'">'+(aberta?c.emoji:"?")+'</button>';
+   }).join("")
+  +'</div>'
+  +(PT.pares>=PT.totalPares?'<div class="pt-caixa" style="text-align:center"><h3>🎉 Você achou todos os pares!</h3>'
+     +'<p>Em '+PT.tentativas+' tentativas.</p>'
+     +'<button class="btn primario grande" data-acao="pt-acao" data-op="memoria-comecar">Jogar de novo</button></div>':"");
+}
+
+/* ---------- caca-palavras ---------- */
+const PT_CACA={
+ "Animais":["CACHORRO","GATO","CAVALO","PASSARO","PEIXE","COELHO"],
+ "Frutas":["BANANA","MACA","LARANJA","MANGA","UVA","ABACAXI"],
+ "Nordeste":["FORRO","BAIAO","SERTAO","VAQUEIRO","FESTA","JUNINA"],
+ "Futebol":["CHUTEIRA","TORCIDA","CAMPO","BOLA","JUIZ","GOL"]
+};
+function ptGerarCaca(palavras){
+  const N=10,grade=Array.from({length:N},()=>Array(N).fill(""));
+  const dirs=[[0,1],[1,0],[1,1]];
+  const ordenadas=[...palavras].sort((a,b)=>b.length-a.length);
+  for(const palavra of ordenadas){
+    let colocou=false;
+    for(let tent=0;tent<300&&!colocou;tent++){
+      const [dr,dc]=dirs[Math.floor(Math.random()*dirs.length)];
+      const r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*N);
+      const rf=r+dr*(palavra.length-1),cf=c+dc*(palavra.length-1);
+      if(rf>=N||cf>=N)continue;
+      let ok=true;
+      for(let k=0;k<palavra.length;k++){
+        const atual=grade[r+dr*k][c+dc*k];
+        if(atual&&atual!==palavra[k]){ok=false;break;}
+      }
+      if(!ok)continue;
+      for(let k=0;k<palavra.length;k++)grade[r+dr*k][c+dc*k]=palavra[k];
+      colocou=true;
+    }
+    if(!colocou)return ptGerarCaca(palavras);
+  }
+  const letras="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)
+    if(!grade[r][c])grade[r][c]=letras[Math.floor(Math.random()*letras.length)];
+  return grade;
+}
+function ptCacaHTML(){
+  if(PT.fase==="inicio"){
+    const rec=ptRecorde("caca_"+PT.tema);
+    return '<div class="pt-caixa"><h3>Escolha o tema</h3>'
+    +ptEscolhas(Object.keys(PT_CACA).map(t=>[t,t]),PT.tema,"caca-tema")
+    +(rec?'<p>🏆 Você já completou este tema '+rec+' vez'+(rec>1?"es":"")+'.</p>':"")
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="caca-comecar">Começar</button></div>';
+  }
+  return '<div class="pt-placar"><span>🔎 Achadas: '+PT.achadas.length+' de '+PT.palavras.length+'</span>'
+  +(PT.sel!=null?'<span>Toque na última letra</span>':"")+'</div>'
+  +'<div class="pt-palavras">'+PT.palavras.map(p=>
+     '<span class="'+(PT.achadas.includes(p)?"feita":"")+'">'+p+'</span>').join("")+'</div>'
+  +'<div class="pt-grade-letras" style="grid-template-columns:repeat(10,1fr)">'
+  +PT.grade.map((linha,r)=>linha.map((letra,c)=>{
+     const chave=r+","+c;
+     const cls="pt-letra"+(PT.celulasAchadas.has(chave)?" achada":"")+(PT.sel===chave?" sel":"");
+     return '<button class="'+cls+'" data-acao="pt-acao" data-op="caca-letra" data-valor="'+chave+'">'+letra+'</button>';
+   }).join("")).join("")
+  +'</div>'
+  +(PT.achadas.length>=PT.palavras.length?'<div class="pt-caixa" style="text-align:center"><h3>🎉 Achou todas as palavras!</h3>'
+     +'<button class="btn primario grande" data-acao="pt-acao" data-op="caca-comecar">Nova grade</button></div>':"");
+}
+
+/* ---------- sudoku ---------- */
+function ptGerarSudoku(nivel){
+  const base=[0,1,2,3,4,5,6,7,8];
+  const embaralharGrupos=()=>{
+    const grupos=ptEmbaralhar([0,1,2]),saida=[];
+    for(const g of grupos)for(const i of ptEmbaralhar([0,1,2]))saida.push(g*3+i);
+    return saida;
+  };
+  const linhas=embaralharGrupos(),colunas=embaralharGrupos(),digitos=ptEmbaralhar(base);
+  const solucao=linhas.map(r=>colunas.map(c=>digitos[(r*3+Math.floor(r/3)+c)%9]+1));
+  const vazias=nivel==="facil"?36:nivel==="medio"?46:54;
+  const posicoes=ptEmbaralhar(base.flatMap(r=>base.map(c=>[r,c])));
+  const grade=solucao.map(l=>[...l]),fixas=solucao.map(()=>Array(9).fill(true));
+  for(let i=0;i<vazias;i++){const [r,c]=posicoes[i];grade[r][c]=0;fixas[r][c]=false;}
+  return {grade:grade,solucao:solucao,fixas:fixas};
+}
+function ptSudokuHTML(){
+  if(PT.fase==="inicio"){
+    const rec=ptRecorde("sudoku_"+PT.nivel);
+    return '<div class="pt-caixa"><h3>Escolha o nível</h3>'
+    +ptEscolhas(PT_NIVEIS,PT.nivel,"sudoku-nivel")
+    +(rec?'<p>🏆 Você já completou '+rec+' Sudoku'+(rec>1?"s":"")+' neste nível.</p>':"")
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="sudoku-comecar">Começar</button></div>';
+  }
+  return '<div class="pt-placar"><span>Nível: '+PT_NIVEIS.find(n=>n[0]===PT.nivel)[1]+'</span>'
+  +(PT.conferiu?'<span>❌ Erros: '+PT.erros+'</span>':"")+'</div>'
+  +'<div class="pt-sudoku">'
+  +PT.grade.map((linha,r)=>linha.map((v,c)=>{
+     let cls=PT.fixas[r][c]?"fixo":"";
+     if(PT.sel===r+","+c)cls+=" sel";
+     if(PT.conferiu&&!PT.fixas[r][c]&&v)cls+=v===PT.solucao[r][c]?" certa":" errada";
+     const borda=(c%3===2&&c<8?"border-right:3px solid #64748b;":"")+(r%3===2&&r<8?"border-bottom:3px solid #64748b;":"");
+     return '<button class="'+cls+'" style="'+borda+'" data-acao="pt-acao" data-op="sudoku-casa" data-valor="'+r+","+c+'">'+(v||"")+'</button>';
+   }).join("")).join("")
+  +'</div>'
+  +'<div class="pt-numeros">'
+  +[1,2,3,4,5,6,7,8,9].map(n=>'<button data-acao="pt-acao" data-op="sudoku-numero" data-valor="'+n+'">'+n+'</button>').join("")
+  +'<button data-acao="pt-acao" data-op="sudoku-numero" data-valor="0" aria-label="Apagar">⌫</button></div>'
+  +'<div class="pt-acoes"><button class="btn primario" data-acao="pt-acao" data-op="sudoku-conferir">✔ Conferir</button>'
+  +'<button class="btn" data-acao="pt-acao" data-op="inicio">Trocar de nível</button></div>';
+}
+
+/* ---------- palavras cruzadas ---------- */
+const PT_CRUZADAS=[
+ {grade:["###J####","###U#F#B","#SANFONA","#E#I#R#I","#R#N#R#A","#T#A#O#O","VAQUEIRO","#O######"],
+  entradas:[
+   {r:0,c:3,d:"V",palavra:"JUNINA",dica:"Festa do mês de junho, com quadrilha"},
+   {r:1,c:5,d:"V",palavra:"FORRO",dica:"Ritmo que anima o São João (sem acento)"},
+   {r:1,c:7,d:"V",palavra:"BAIAO",dica:"Ritmo do Luiz Gonzaga, o Rei dele (sem acento)"},
+   {r:2,c:1,d:"H",palavra:"SANFONA",dica:"Instrumento de fole do forró"},
+   {r:2,c:1,d:"V",palavra:"SERTAO",dica:"Interior seco do Nordeste (sem acento)"},
+   {r:6,c:0,d:"H",palavra:"VAQUEIRO",dica:"Cuida do gado com chapéu de couro"}]},
+ {grade:["###M####","###E#P#S","#CADERNO","#I#I#A#L","#D#C#T#A","#A#O#O#R","EDUCACAO","#E######"],
+  entradas:[
+   {r:0,c:3,d:"V",palavra:"MEDICO",dica:"Cuida da nossa saúde (sem acento)"},
+   {r:1,c:5,d:"V",palavra:"PRATO",dica:"Onde a gente coloca a comida"},
+   {r:1,c:7,d:"V",palavra:"SOLAR",dica:"Do sol, como a energia dos painéis"},
+   {r:2,c:1,d:"H",palavra:"CADERNO",dica:"Onde o aluno escreve na escola"},
+   {r:2,c:1,d:"V",palavra:"CIDADE",dica:"Penaforte é uma..."},
+   {r:6,c:0,d:"H",palavra:"EDUCACAO",dica:"O que a escola oferece para o futuro (sem acento)"}]}
+];
+function ptCruzadasHTML(){
+  if(PT.fase==="inicio"){
+    const rec=ptRecorde("cruzadas");
+    return '<div class="pt-caixa"><h3>✏️ Duas cruzadas para completar</h3>'
+    +'<p>Uma do Nordeste e outra do dia a dia. Cada rodada sorteia uma delas.</p>'
+    +(rec?'<p>🏆 Você já completou '+rec+' cruzada'+(rec>1?"s":"")+'.</p>':"")
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="cruzadas-comecar">Começar</button></div>';
+  }
+  const cruz=PT_CRUZADAS[PT.indice];
+  const numeros={};let prox=1;
+  const ordenadas=[...cruz.entradas].sort((a,b)=>a.r-b.r||a.c-b.c);
+  for(const e of ordenadas){const chave=e.r+","+e.c;if(!numeros[chave])numeros[chave]=prox++;}
+  const dicaHTML=dir=>ordenadas.filter(e=>e.d===dir)
+    .map(e=>'<li><b>'+numeros[e.r+","+e.c]+'.</b> '+esc(e.dica)+' ('+e.palavra.length+' letras)</li>').join("");
+  return '<div class="pt-cruzada">'
+  +cruz.grade.map((linha,r)=>linha.split("").map((letra,c)=>{
+     if(letra==="#")return '<span class="pt-bloco"></span>';
+     const chave=r+","+c,valor=PT.respostas[chave]||"";
+     let cls="";
+     if(PT.conferiu&&valor)cls=valor===letra?"certa":"errada";
+     return '<span class="pt-celula">'+(numeros[chave]?'<span class="pt-num">'+numeros[chave]+'</span>':"")
+       +'<input class="'+cls+'" data-pt-cruzada="'+chave+'" maxlength="1" value="'+esc(valor)+'" '
+       +'autocomplete="off" autocapitalize="characters" aria-label="Letra da linha '+(r+1)+' coluna '+(c+1)+'"></span>';
+   }).join("")).join("")
+  +'</div>'
+  +'<div class="pt-caixa"><h3>Horizontais</h3><ol class="pt-dicas" style="margin:0;padding-left:20px;list-style:none">'+dicaHTML("H")+'</ol>'
+  +'<h3 style="margin-top:12px">Verticais</h3><ol class="pt-dicas" style="margin:0;padding-left:20px;list-style:none">'+dicaHTML("V")+'</ol></div>'
+  +'<div class="pt-acoes"><button class="btn primario" data-acao="pt-acao" data-op="cruzadas-conferir">✔ Conferir</button></div>';
+}
+
+/* ---------- encontre as diferencas ---------- */
+const PT_DIFERENCAS=[
+ {x:168,y:28,nome:"o sol"},
+ {x:52,y:26,nome:"a nuvem"},
+ {x:82,y:84,nome:"a janela"},
+ {x:34,y:66,nome:"as maçãs da árvore"},
+ {x:152,y:132,nome:"a flor"}
+];
+function ptCenaSVG(variante){
+  const b=variante===1;
+  const alvo=(i)=>'<circle class="pt-alvo" cx="'+PT_DIFERENCAS[i].x+'" cy="'+PT_DIFERENCAS[i].y+'" r="17" '
+    +'fill="transparent" stroke="'+(PT.achadas&&PT.achadas.includes(i)?"#16a34a":"none")+'" stroke-width="3.5" '
+    +'data-acao="pt-acao" data-op="diferencas-toque" data-valor="'+i+'"/>';
+  return '<svg viewBox="0 0 200 150" role="img" aria-label="Imagem '+(b?"2":"1")+' para comparar">'
+  +'<rect width="200" height="150" fill="#bae6fd"/>'
+  +'<rect y="112" width="200" height="38" fill="#86efac"/>'
+  /* sol: na imagem 2 ele esta cinza, sem raios */
+  +(b?'':'<g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">'
+     +'<line x1="168" y1="4" x2="168" y2="10"/><line x1="146" y1="28" x2="152" y2="28"/>'
+     +'<line x1="184" y1="28" x2="190" y2="28"/><line x1="152" y1="12" x2="157" y2="17"/>'
+     +'<line x1="179" y1="17" x2="184" y2="12"/></g>')
+  +'<circle cx="168" cy="28" r="14" fill="'+(b?"#cbd5e1":"#fde047")+'" stroke="'+(b?"#94a3b8":"#f59e0b")+'" stroke-width="2.5"/>'
+  /* nuvem: some na imagem 2 */
+  +(b?'':'<g fill="#ffffff"><ellipse cx="52" cy="28" rx="20" ry="10"/><ellipse cx="40" cy="33" rx="14" ry="8"/><ellipse cx="64" cy="33" rx="14" ry="8"/></g>')
+  +'<g fill="#ffffff" opacity=".9"><ellipse cx="112" cy="20" rx="15" ry="8"/><ellipse cx="102" cy="24" rx="10" ry="6"/></g>'
+  /* arvore com macas: na imagem 2 as macas somem */
+  +'<rect x="30" y="82" width="8" height="34" fill="#92400e"/>'
+  +'<circle cx="34" cy="66" r="24" fill="#22c55e"/><circle cx="20" cy="78" r="15" fill="#16a34a"/><circle cx="48" cy="78" r="15" fill="#16a34a"/>'
+  +(b?'':'<circle cx="26" cy="60" r="4" fill="#dc2626"/><circle cx="42" cy="70" r="4" fill="#dc2626"/><circle cx="34" cy="80" r="4" fill="#dc2626"/>')
+  /* casa: janela muda de cor na imagem 2 */
+  +'<rect x="66" y="72" width="58" height="44" fill="#fef3c7"/>'
+  +'<polygon points="60,74 95,48 130,74" fill="#dc2626"/>'
+  +'<rect x="72" y="76" width="20" height="18" fill="'+(b?"#facc15":"#38bdf8")+'" stroke="#92400e" stroke-width="2.5"/>'
+  +'<line x1="82" y1="76" x2="82" y2="94" stroke="#92400e" stroke-width="2"/>'
+  +'<rect x="102" y="86" width="16" height="30" fill="#92400e"/><circle cx="114" cy="102" r="2.2" fill="#fde047"/>'
+  /* cerca */
+  +'<g fill="#d6a05a"><rect x="132" y="98" width="5" height="18"/><rect x="144" y="98" width="5" height="18"/>'
+  +'<rect x="156" y="98" width="5" height="18"/><rect x="168" y="98" width="5" height="18"/>'
+  +'<rect x="130" y="103" width="46" height="4"/></g>'
+  /* flor: muda de cor na imagem 2 */
+  +'<line x1="152" y1="132" x2="152" y2="144" stroke="#16a34a" stroke-width="3"/>'
+  +'<g fill="'+(b?"#a855f7":"#ec4899")+'"><circle cx="152" cy="124" r="5"/><circle cx="145" cy="130" r="5"/>'
+  +'<circle cx="159" cy="130" r="5"/><circle cx="148" cy="136" r="5"/><circle cx="156" cy="136" r="5"/></g>'
+  +'<circle cx="152" cy="130" r="4" fill="#fde047"/>'
+  +'<g fill="#f472b6"><circle cx="18" cy="134" r="4"/><circle cx="70" cy="138" r="4"/></g>'
+  +'<circle cx="18" cy="134" r="1.8" fill="#fff"/><circle cx="70" cy="138" r="1.8" fill="#fff"/>'
+  +'<rect width="200" height="150" fill="transparent" data-acao="pt-acao" data-op="diferencas-erro"/>'
+  +PT_DIFERENCAS.map((d,i)=>alvo(i)).join("")
+  +'</svg>';
+}
+function ptDiferencasHTML(){
+  if(PT.fase==="inicio"){
+    const rec=ptRecorde("diferencas");
+    return '<div class="pt-caixa"><h3>👀 Olho vivo!</h3>'
+    +'<p>São 5 diferenças escondidas entre as duas imagens da casinha.</p>'
+    +(rec!=null?'<p>🏆 Seu melhor: <b>'+rec+' erro'+(rec===1?"":"s")+'</b></p>':"")
+    +'<button class="btn primario grande" data-acao="pt-acao" data-op="diferencas-comecar">Começar</button></div>';
+  }
+  return '<div class="pt-placar"><span>✅ Achadas: '+PT.achadas.length+' de 5</span><span>❌ Erros: '+PT.erros+'</span></div>'
+  +'<div class="pt-cena">'+ptCenaSVG(0)+'</div>'
+  +'<div class="pt-cena">'+ptCenaSVG(1)+'</div>'
+  +(PT.achadas.length>=5?'<div class="pt-caixa" style="text-align:center"><h3>🎉 Achou todas as 5 diferenças!</h3>'
+     +'<p>Com '+PT.erros+' erro'+(PT.erros===1?"":"s")+'.</p>'
+     +'<button class="btn primario grande" data-acao="pt-acao" data-op="diferencas-comecar">Jogar de novo</button></div>':"");
+}
+
+/* ---------- roleta da sorte ---------- */
+const PT_ROLETA=[
+ ["🌞","Hoje é dia de sorrir: mande um bom-dia para alguém querido."],
+ ["💪","Desafio leve: faça 10 polichinelos ou uma caminhada de 5 minutos."],
+ ["🍀","A sorte sorri para quem tenta: dê o primeiro passo naquele plano guardado."],
+ ["📞","Ligue ou mande mensagem para um amigo que você não fala há tempos."],
+ ["💧","Cuide-se: beba um copo de água agora e respire fundo 3 vezes."],
+ ["🎵","Ouça sua música favorita e cante junto, sem vergonha!"],
+ ["🤝","Faça uma gentileza hoje: segure a porta, ajude um vizinho, elogie alguém."],
+ ["🌙","Antes de dormir, pense em 3 coisas boas que aconteceram hoje."]
+];
+function ptRoletaHTML(){
+  const cores=["#f59e0b","#0b5ed7","#16a34a","#db2777","#0891b2","#9333ea","#ea580c","#65a30d"];
+  const fatias=cores.map((c,i)=>c+" "+(i*45)+"deg "+((i+1)*45)+"deg").join(",");
+  const icones=PT_ROLETA.map((r,i)=>{
+    const ang=(i*45+22.5)*Math.PI/180,dist=38;
+    const x=Math.sin(ang)*dist,y=-Math.cos(ang)*dist;
+    return '<span style="transform:translate(calc(-50% + '+x.toFixed(1)+'%),calc(-50% + '+y.toFixed(1)+'%)) translate('
+      +(x*2.6).toFixed(0)+'px,'+(y*2.6).toFixed(0)+'px)">'+r[0]+'</span>';
+  }).join("");
+  return '<div class="pt-caixa pt-roleta-caixa">'
+  +'<div class="pt-ponteiro">▼</div>'
+  +'<div class="pt-roleta" style="background:conic-gradient('+fatias+');transform:rotate('+PT.angulo+'deg)">'
+  +icones+'<div class="pt-roleta-centro">ROLETA<br>DA SORTE</div></div>'
+  +'<div class="acoes" style="justify-content:center;margin-top:16px">'
+  +'<button class="btn primario grande" data-acao="pt-acao" data-op="roleta-girar"'+(PT.girando?" disabled":"")+'>'
+  +(PT.girando?"Girando...":"🎡 Girar a roleta")+'</button></div>'
+  +(PT.resultado?'<p class="pt-pergunta" style="margin-top:14px">'+esc(PT.resultado)+'</p>':"")
+  +'</div>';
+}
+
+/* ---------- desafio do dia ---------- */
+const PT_DESAFIOS=[
+ {tipo:"quiz",q:"Quantos estados tem o Brasil?",opcoes:["24","26 mais o Distrito Federal","27 mais o Distrito Federal","30"],certa:1},
+ {tipo:"atividade",q:"Desafio de hoje: caminhe 10 minutos pela sua rua e repare em 3 coisas que você nunca tinha notado."},
+ {tipo:"quiz",q:"Qual é o maior rio do Brasil?",opcoes:["São Francisco","Paraná","Amazonas","Tocantins"],certa:2},
+ {tipo:"charada",q:"Charada do dia: o que é, o que é, tem pescoço e usa gravata?",resposta:"A garrafa!"},
+ {tipo:"atividade",q:"Desafio de hoje: aprenda uma palavra nova e use ela numa conversa."},
+ {tipo:"quiz",q:"Em que mês acontece o São João?",opcoes:["Maio","Junho","Julho","Agosto"],certa:1},
+ {tipo:"atividade",q:"Desafio de hoje: organize uma gaveta ou um cantinho da casa."},
+ {tipo:"quiz",q:"Qual instrumento o Luiz Gonzaga tocava?",opcoes:["Violão","Sanfona","Flauta","Piano"],certa:1},
+ {tipo:"charada",q:"Charada do dia: o que é, o que é, quanto mais se tira, maior fica?",resposta:"O buraco!"},
+ {tipo:"atividade",q:"Desafio de hoje: conte uma história da sua infância para alguém da família."},
+ {tipo:"quiz",q:"Quantos minutos tem 2 horas?",opcoes:["60","90","120","180"],certa:2},
+ {tipo:"atividade",q:"Desafio de hoje: beba água ao longo do dia e faça uma pausa sem celular por 15 minutos."},
+ {tipo:"quiz",q:"Qual é a capital do Ceará?",opcoes:["Natal","Recife","Fortaleza","Teresina"],certa:2},
+ {tipo:"atividade",q:"Desafio de hoje: elogie o trabalho de um comerciante da cidade."}
+];
+function ptDataHoje(){
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function ptPrepararDesafio(){
+  PT.fase="jogo";PT.respondida=null;PT.revelou=false;
+  const hoje=ptDataHoje();
+  let soma=0;for(const ch of hoje)soma+=ch.charCodeAt(0)*7+soma;
+  PT.desafio=PT_DESAFIOS[soma%PT_DESAFIOS.length];
+  PT.registro=ptRecorde("desafio")||{data:"",total:0};
+  PT.feitoHoje=PT.registro.data===hoje;
+}
+function ptDesafioHTML(){
+  const d=PT.desafio,hoje=new Date();
+  const dataTxt=hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  let corpo="";
+  if(d.tipo==="quiz"){
+    corpo='<p class="pt-pergunta">'+esc(d.q)+'</p><div class="pt-opcoes">'
+    +d.opcoes.map((o,j)=>{
+       let cls="pt-opcao";
+       if(PT.respondida!=null){if(j===d.certa)cls+=" certa";else if(j===PT.respondida)cls+=" errada";}
+       return '<button class="'+cls+'" data-acao="pt-acao" data-op="desafio-responder" data-valor="'+j+'"'
+         +(PT.respondida!=null||PT.feitoHoje?" disabled":"")+'>'+esc(o)+'</button>';
+     }).join("")+'</div>';
+  }else if(d.tipo==="charada"){
+    corpo='<p class="pt-pergunta">'+esc(d.q)+'</p>'
+    +(PT.revelou||PT.feitoHoje?'<p class="pt-pergunta">Resposta: '+esc(d.resposta)+'</p>'
+      :'<div class="acoes"><button class="btn" data-acao="pt-acao" data-op="desafio-revelar">👀 Ver a resposta</button></div>');
+  }else{
+    corpo='<p class="pt-pergunta">'+esc(d.q)+'</p>';
+  }
+  const podeMarcar=!PT.feitoHoje&&(d.tipo==="atividade"||PT.respondida!=null||PT.revelou);
+  return '<div class="pt-placar"><span>📅 '+esc(dataTxt)+'</span>'
+  +'<span>🏆 Desafios feitos: '+(PT.registro?PT.registro.total:0)+'</span></div>'
+  +'<div class="pt-caixa">'+corpo
+  +(PT.feitoHoje?'<p class="pt-pergunta" style="text-align:center;margin-top:14px">✅ Desafio de hoje feito! Volte amanhã para o próximo.</p>'
+    :podeMarcar?'<div class="acoes"><button class="btn verde grande" data-acao="pt-acao" data-op="desafio-feito">✔ Marcar como feito</button></div>'
+    :'<p style="color:var(--cinza)">Responda para liberar o botão de marcar como feito.</p>')
+  +'</div>';
+}
+
+/* ---------- acoes do Passa-Tempo ---------- */
+function ptAcao(op,valor){
+  ptMsg("");
+  switch(op){
+    case "inicio":PT.fase="inicio";break;
+    case "reiniciar":{
+      const nome=PT.nome;
+      if(nome==="quiz")op="quiz-comecar";
+      else if(nome==="caca")op="caca-comecar";
+      else if(nome==="memoria")op="memoria-comecar";
+      else if(nome==="diferencas")op="diferencas-comecar";
+      else if(nome==="charadas")op="charadas-comecar";
+      else if(nome==="sudoku")op="sudoku-comecar";
+      else if(nome==="cruzadas")op="cruzadas-comecar";
+      else if(nome==="quemsou")op="quem-comecar";
+      else if(nome==="roleta"){PT.resultado="";break;}
+      else break;
+      return ptAcao(op,valor);
+    }
+    /* quiz */
+    case "quiz-tema":PT.tema=valor;break;
+    case "quiz-comecar":
+      PT.perguntas=ptEmbaralhar(PT_QUIZ[PT.tema]);PT.i=0;PT.pontos=0;PT.respondida=null;PT.fase="jogo";break;
+    case "quiz-responder":{
+      if(PT.respondida!=null)break;
+      PT.respondida=Number(valor);
+      const certa=PT.perguntas[PT.i][2]===PT.respondida;
+      if(certa)PT.pontos++;
+      ptSom(certa);
+      ptMsg(certa?"✅ Acertou!":"❌ Não foi dessa vez. A resposta certa está em verde.",certa?"ok":"erro");
+      break;}
+    case "quiz-proxima":
+      PT.i++;PT.respondida=null;
+      if(PT.i>=PT.perguntas.length){
+        PT.fase="fim";
+        const rec=ptRecorde("quiz_"+PT.tema);
+        if(rec==null||PT.pontos>rec)ptSalvarRecorde("quiz_"+PT.tema,PT.pontos);
+      }
+      break;
+    /* charadas */
+    case "charadas-comecar":
+      PT.itens=ptEmbaralhar(PT_CHARADAS).slice(0,6).map(c=>({q:c[0],certa:c[1][c[2]],opcoes:ptEmbaralhar(c[1])}));
+      PT.i=0;PT.pontos=0;PT.respondida=null;PT.fase="jogo";break;
+    case "charadas-responder":{
+      if(PT.respondida!=null)break;
+      PT.respondida=Number(valor);
+      const certa=PT.itens[PT.i].opcoes[PT.respondida]===PT.itens[PT.i].certa;
+      if(certa)PT.pontos++;
+      ptSom(certa);
+      ptMsg(certa?"✅ Acertou!":"❌ Errou. A resposta certa está em verde.",certa?"ok":"erro");
+      break;}
+    case "charadas-revelar":
+      PT.respondida=-1;
+      ptMsg("👀 A resposta é: "+PT.itens[PT.i].certa,"info");
+      break;
+    case "charadas-proxima":
+      PT.i++;PT.respondida=null;
+      if(PT.i>=PT.itens.length){
+        PT.fase="fim";
+        const rec=ptRecorde("charadas");
+        if(rec==null||PT.pontos>rec)ptSalvarRecorde("charadas",PT.pontos);
+      }
+      break;
+    /* quem sou eu */
+    case "quem-comecar":
+      PT.itens=ptEmbaralhar(PT_QUEM).slice(0,5).map(c=>({nome:c[0],dicas:c[1],opcoes:ptEmbaralhar(c[2])}));
+      PT.i=0;PT.pontos=0;PT.dicas=1;PT.respondida=null;PT.fase="jogo";break;
+    case "quem-dica":if(PT.dicas<3)PT.dicas++;break;
+    case "quem-responder":{
+      if(PT.respondida!=null)break;
+      PT.respondida=Number(valor);
+      const certa=PT.itens[PT.i].opcoes[PT.respondida]===PT.itens[PT.i].nome;
+      const vale=4-PT.dicas;
+      if(certa)PT.pontos+=vale;
+      ptSom(certa);
+      ptMsg(certa?"✅ Acertou! +"+vale+" ponto"+(vale>1?"s":""):"❌ Era "+PT.itens[PT.i].nome+".",certa?"ok":"erro");
+      break;}
+    case "quem-proxima":
+      PT.i++;PT.dicas=1;PT.respondida=null;
+      if(PT.i>=PT.itens.length){
+        PT.fase="fim";
+        const rec=ptRecorde("quemsou");
+        if(rec==null||PT.pontos>rec)ptSalvarRecorde("quemsou",PT.pontos);
+      }
+      break;
+    /* memoria */
+    case "memoria-nivel":PT.nivel=valor;break;
+    case "memoria-comecar":{
+      PT.totalPares=PT.nivel==="facil"?6:PT.nivel==="medio"?8:12;
+      const emojis=ptEmbaralhar(PT_MEMORIA_EMOJIS).slice(0,PT.totalPares);
+      PT.cartas=ptEmbaralhar(emojis.flatMap(e=>[{emoji:e,aberta:false,par:false},{emoji:e,aberta:false,par:false}]));
+      PT.viradas=[];PT.tentativas=0;PT.pares=0;PT.travado=false;PT.fase="jogo";
+      break;}
+    case "memoria-virar":{
+      const i=Number(valor),carta=PT.cartas[i];
+      if(PT.travado||!carta||carta.aberta||carta.par)return;
+      carta.aberta=true;PT.viradas.push(i);
+      if(PT.viradas.length===2){
+        PT.tentativas++;
+        const [a,b]=PT.viradas;
+        if(PT.cartas[a].emoji===PT.cartas[b].emoji){
+          PT.cartas[a].par=PT.cartas[b].par=true;PT.pares++;PT.viradas=[];
+          ptSom(true);
+          if(PT.pares>=PT.totalPares){
+            const rec=ptRecorde("memoria_"+PT.nivel);
+            if(rec==null||PT.tentativas<rec)ptSalvarRecorde("memoria_"+PT.nivel,PT.tentativas);
+            ptMsg("🎉 Todos os pares em "+PT.tentativas+" tentativas!","ok");
+          }else ptMsg("✅ Par encontrado!","ok");
+        }else{
+          PT.travado=true;ptSom(false);
+          ptMsg("❌ Não combinou. Tente lembrar onde estavam.","erro");
+          setTimeout(()=>{
+            PT.cartas[a].aberta=PT.cartas[b].aberta=false;
+            PT.viradas=[];PT.travado=false;
+            if(S.tela==="passatempo"&&PT.nome==="memoria")render();
+          },850);
+        }
+      }
+      break;}
+    /* caca-palavras */
+    case "caca-tema":PT.tema=valor;break;
+    case "caca-comecar":
+      PT.palavras=PT_CACA[PT.tema];PT.grade=ptGerarCaca(PT.palavras);
+      PT.achadas=[];PT.celulasAchadas=new Set();PT.sel=null;PT.fase="jogo";break;
+    case "caca-letra":{
+      if(PT.sel==null){PT.sel=valor;break;}
+      if(PT.sel===valor){PT.sel=null;break;}
+      const [r1,c1]=PT.sel.split(",").map(Number),[r2,c2]=valor.split(",").map(Number);
+      const dr=Math.sign(r2-r1),dc=Math.sign(c2-c1);
+      const passos=Math.max(Math.abs(r2-r1),Math.abs(c2-c1));
+      const reta=(r1===r2||c1===c2||Math.abs(r2-r1)===Math.abs(c2-c1));
+      PT.sel=null;
+      if(!reta){ptMsg("Toque na primeira e na última letra em linha reta.","info");break;}
+      let texto="";const celulas=[];
+      for(let k=0;k<=passos;k++){
+        const r=r1+dr*k,c=c1+dc*k;
+        texto+=PT.grade[r][c];celulas.push(r+","+c);
+      }
+      const invertida=texto.split("").reverse().join("");
+      const achou=PT.palavras.find(p=>!PT.achadas.includes(p)&&(p===texto||p===invertida));
+      if(achou){
+        PT.achadas.push(achou);
+        celulas.forEach(ch=>PT.celulasAchadas.add(ch));
+        ptSom(true);
+        if(PT.achadas.length>=PT.palavras.length){
+          ptSalvarRecorde("caca_"+PT.tema,(ptRecorde("caca_"+PT.tema)||0)+1);
+          ptMsg("🎉 Achou todas as palavras do tema "+PT.tema+"!","ok");
+        }else ptMsg("✅ Achou: "+achou,"ok");
+      }else{ptSom(false);ptMsg("❌ Essa não é uma das palavras da lista.","erro");}
+      break;}
+    /* sudoku */
+    case "sudoku-nivel":PT.nivel=valor;break;
+    case "sudoku-comecar":{
+      const g=ptGerarSudoku(PT.nivel);
+      PT.grade=g.grade;PT.solucao=g.solucao;PT.fixas=g.fixas;
+      PT.sel=null;PT.conferiu=false;PT.erros=0;PT.fase="jogo";
+      break;}
+    case "sudoku-casa":PT.sel=valor;break;
+    case "sudoku-numero":{
+      if(!PT.sel){ptMsg("Primeiro toque numa casa da grade.","info");break;}
+      const [r,c]=PT.sel.split(",").map(Number);
+      if(PT.fixas[r][c]){ptMsg("Essa casa já vem preenchida e não muda.","info");break;}
+      PT.grade[r][c]=Number(valor);PT.conferiu=false;
+      break;}
+    case "sudoku-conferir":{
+      let erros=0,vazias=0;
+      for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+        if(!PT.grade[r][c])vazias++;
+        else if(PT.grade[r][c]!==PT.solucao[r][c])erros++;
+      }
+      PT.conferiu=true;PT.erros=erros;
+      if(!erros&&!vazias){
+        ptSalvarRecorde("sudoku_"+PT.nivel,(ptRecorde("sudoku_"+PT.nivel)||0)+1);
+        ptSom(true);ptMsg("🎉 Sudoku completo e certinho. Parabéns!","ok");
+      }else if(erros){ptSom(false);ptMsg("❌ Tem "+erros+" número"+(erros>1?"s":"")+" errado"+(erros>1?"s":"")+" (em vermelho).","erro");}
+      else ptMsg("Até aqui tudo certo! Faltam "+vazias+" casas.","ok");
+      break;}
+    /* cruzadas */
+    case "cruzadas-comecar":
+      PT.indice=Math.floor(Math.random()*PT_CRUZADAS.length);
+      PT.respostas={};PT.conferiu=false;PT.fase="jogo";break;
+    case "cruzadas-conferir":{
+      const cruz=PT_CRUZADAS[PT.indice];
+      let certas=0,total=0,erradas=0;
+      cruz.grade.forEach((linha,r)=>linha.split("").forEach((letra,c)=>{
+        if(letra==="#")return;
+        total++;
+        const v=(PT.respostas[r+","+c]||"").toUpperCase();
+        if(v===letra)certas++;else if(v)erradas++;
+      }));
+      PT.conferiu=true;
+      if(certas===total){
+        ptSalvarRecorde("cruzadas",(ptRecorde("cruzadas")||0)+1);
+        ptSom(true);ptMsg("🎉 Cruzada completa! Todas as letras certas.","ok");
+      }else if(erradas){ptSom(false);ptMsg("❌ "+erradas+" letra"+(erradas>1?"s":"")+" errada"+(erradas>1?"s":"")+" (vermelho). Certas até agora: "+certas+" de "+total+".","erro");}
+      else ptMsg("Até aqui tudo certo! "+certas+" de "+total+" letras.","ok");
+      break;}
+    /* diferencas */
+    case "diferencas-comecar":
+      PT.achadas=[];PT.erros=0;PT.fase="jogo";break;
+    case "diferencas-toque":{
+      const i=Number(valor);
+      if(PT.achadas.includes(i))break;
+      PT.achadas.push(i);ptSom(true);
+      if(PT.achadas.length>=5){
+        const rec=ptRecorde("diferencas");
+        if(rec==null||PT.erros<rec)ptSalvarRecorde("diferencas",PT.erros);
+        ptMsg("🎉 Achou as 5 diferenças com "+PT.erros+" erro"+(PT.erros===1?"":"s")+"!","ok");
+      }else ptMsg("✅ Achou "+PT_DIFERENCAS[i].nome+"! Faltam "+(5-PT.achadas.length)+".","ok");
+      break;}
+    case "diferencas-erro":
+      if(PT.achadas.length>=5)break;
+      PT.erros++;ptSom(false);
+      ptMsg("❌ Aí não tem diferença. Continue procurando!","erro");
+      break;
+    /* roleta */
+    case "roleta-girar":{
+      if(PT.girando)return;
+      PT.girando=true;PT.resultado="";
+      const sorteada=Math.floor(Math.random()*PT_ROLETA.length);
+      const alvo=360-(sorteada*45+22.5);
+      const atual=((PT.angulo%360)+360)%360;
+      let delta=alvo-atual;if(delta<0)delta+=360;
+      PT.angulo+=1440+delta;
+      render();
+      setTimeout(()=>{
+        PT.girando=false;
+        PT.resultado=PT_ROLETA[sorteada][0]+" "+PT_ROLETA[sorteada][1];
+        ptSom(true);
+        if(S.tela==="passatempo"&&PT.nome==="roleta")render();
+      },2300);
+      return;}
+    case "radio-tocar":ptTocarRadio(Number(valor));return;
+    /* desafio do dia */
+    case "desafio-responder":{
+      if(PT.respondida!=null||PT.feitoHoje)break;
+      PT.respondida=Number(valor);
+      const certa=PT.desafio.certa===PT.respondida;
+      ptSom(certa);
+      ptMsg(certa?"✅ Acertou o desafio de hoje!":"❌ Não foi dessa vez, mas valeu tentar. A certa está em verde.",certa?"ok":"erro");
+      break;}
+    case "desafio-revelar":PT.revelou=true;break;
+    case "desafio-feito":{
+      if(PT.feitoHoje)break;
+      const hoje=ptDataHoje();
+      PT.registro={data:hoje,total:(PT.registro?PT.registro.total:0)+1};
+      ptSalvarRecorde("desafio",PT.registro);
+      PT.feitoHoje=true;ptSom(true);
+      ptMsg("🎉 Desafio de hoje marcado como feito!","ok");
+      break;}
+  }
+  render();
+}
+/* letras das cruzadas guardadas ao digitar (sem renderizar,
+   para nao perder o foco do teclado) */
+document.addEventListener("input",ev=>{
+  const campo=ev.target.closest&&ev.target.closest("[data-pt-cruzada]");
+  if(!campo)return;
+  const letra=(campo.value||"").toUpperCase().replace(/[^A-Z]/g,"").slice(-1);
+  campo.value=letra;
+  PT.respostas[campo.dataset.ptCruzada]=letra;
+  PT.conferiu=false;
+  campo.classList.remove("certa","errada");
+});
+
+/* ---------- radios (mesmas estacoes da NostalTV) ----------
+   Audio HTML5 direto do stream publico de cada radio:
+   sem Firebase e sem servico novo. So links publicos
+   fixos ja registrados, nenhum com token/sessao pessoal.
+   A Gaucha transmite em HLS (.m3u8): toca pelo suporte
+   nativo do Android; se o aparelho nao aceitar, a tela
+   avisa sem travar as outras. */
+const PT_RADIOS=[
+ ["Rádio Forró das Antigas","Crato/CE","https://hts04.brascast.com:8366/live"],
+ ["Rádio Brega","Brega ao vivo","https://thost-painel.vox.social.br/stream/8090"],
+ ["Sertaneja Pop","Ipatinga/MG","https://srv3.soundstream.com.br/listen/sertanejapop/live"],
+ ["Rádio Católica","Santa Cruz do Capibaribe/PE","https://stm5.painelcast.com:7574/live"],
+ ["Gospel FM 89","Gospel ao vivo","https://stream3.svrdedicado.org/8070/stream"],
+ ["Rádio Canção Nova","Cachoeira Paulista/SP","https://cloud1.cdnseguro.com:20038/live"],
+ ["Rádio Santíssima","Católica ao vivo","https://s18.maxcast.com.br:8703/live"],
+ ["Rádio Gaúcha 93.7 FM","Porto Alegre/RS","https://liverdgaupoa.rbsdirect.com.br/primary/gaucha_rbs.sdp/playlist.m3u8"],
+ ["Rádio Bandeirantes 107.3 FM","São Paulo/SP","https://playerservices.streamtheworld.com/api/livestream-redirect/RadioBandeirantesAAC.aac"],
+ ["Super Rádio Tupi 96.5 FM","Rio de Janeiro/RJ","https://8923.brasilstream.com.br/stream"],
+ ["Rádio Itatiaia 610 AM · 95.7 FM","Belo Horizonte/MG","https://8903.brasilstream.com.br/stream"],
+ ["Rádio Jovem Pan News","São Paulo/SP","https://stream.zeno.fm/vlcraijc6yiuv"],
+ ["CBN São Paulo 90.5 FM","São Paulo/SP","https://playerservices.streamtheworld.com/api/livestream-redirect/CBN_SPAAC.aac"],
+ ["BandNews FM 96.9","São Paulo/SP","https://playerservices.streamtheworld.com/api/livestream-redirect/BANDNEWSFM_SPAAC.aac"],
+ ["Rádio Grenal 95.9 FM","Porto Alegre/RS","https://grenal.audiostream.com.br:20000/aac"],
+ ["Antena 1 94.7 FM","São Paulo/SP","https://hd-antena1.crossradio.com.br/stream/2;"],
+ ["Rádio Saudade 99.7 FM","Santos/SP","https://playerservices.streamtheworld.com/api/livestream-redirect/SAUDADE_FMAAC.aac"],
+ ["Salgueiro FM 102.9","Salgueiro/PE","https://stm1.matutos.com.br:9144/stream"],
+ ["Rádio Asa Branca 91.5 FM","Salgueiro/PE","https://player.srvaudio.com.br/player-ssl/10636"]
+];
+let ptAudio=null;
+function ptPararRadio(){
+  if(ptAudio){try{ptAudio.pause();ptAudio.removeAttribute("src");ptAudio.load();}catch(e){}}
+  if(PT.nome==="radios"){PT.radioTocando=false;PT.radioCarregando=false;}
+}
+function ptRadioHTML(){
+  const volume=ptRecorde("radio_volume");
+  return '<div class="pt-radio-volume"><span>🔊</span>'
+  +'<input type="range" min="0" max="100" value="'+(volume==null?80:volume)+'" data-pt-volume aria-label="Volume da rádio"></div>'
+  +'<div class="pt-radio-lista">'
+  +PT_RADIOS.map((r,i)=>{
+     const atual=PT.radioAtual===i,tocando=atual&&PT.radioTocando,carregando=atual&&PT.radioCarregando;
+     return '<button class="pt-radio'+(tocando||carregando?" tocando":"")+'" data-acao="pt-acao" data-op="radio-tocar" data-valor="'+i+'" '
+       +'aria-label="'+(tocando?"Pausar ":"Ouvir ")+esc(r[0])+'">'
+       +'<span class="pt-radio-play">'+(carregando?"⏳":tocando?"⏸":"▶")+'</span>'
+       +'<span><strong>'+esc(r[0])+'</strong><small>'+esc(r[1])+(carregando?" · sintonizando...":tocando?" · tocando agora":"")+'</small></span>'
+       +(tocando?'<span class="pt-ao-vivo">AO VIVO</span>':"")
+       +'</button>';
+   }).join("")
+  +'</div>';
+}
+function ptTocarRadio(i){
+  if(!ptAudio){
+    ptAudio=new Audio();
+    ptAudio.preload="none";
+    const volume=ptRecorde("radio_volume");
+    ptAudio.volume=(volume==null?80:volume)/100;
+    ptAudio.addEventListener("playing",()=>{
+      PT.radioTocando=true;PT.radioCarregando=false;
+      if(S.tela==="passatempo"&&PT.nome==="radios")render();
+    });
+    ptAudio.addEventListener("error",()=>{
+      if(PT.radioAtual==null)return;
+      PT.radioTocando=false;PT.radioCarregando=false;
+      ptMsg("📻 Não deu para tocar "+PT_RADIOS[PT.radioAtual][0]+" agora. Confira a internet ou tente outra estação.","erro");
+      if(S.tela==="passatempo"&&PT.nome==="radios")render();
+    });
+  }
+  if(PT.radioAtual===i&&(PT.radioTocando||PT.radioCarregando)){
+    ptAudio.pause();PT.radioTocando=false;PT.radioCarregando=false;
+    ptMsg("⏸ Rádio pausada.","info");render();return;
+  }
+  PT.radioAtual=i;PT.radioTocando=false;PT.radioCarregando=true;
+  ptMsg("📻 Sintonizando "+PT_RADIOS[i][0]+"...","info");
+  render();
+  try{
+    ptAudio.src=PT_RADIOS[i][2];
+    ptAudio.load();
+    const promessa=ptAudio.play();
+    if(promessa&&promessa.catch)promessa.catch(()=>{
+      if(PT.radioAtual!==i)return;
+      PT.radioTocando=false;PT.radioCarregando=false;
+      ptMsg("📻 Não deu para tocar "+PT_RADIOS[i][0]+" agora. Confira a internet ou tente outra estação.","erro");
+      if(S.tela==="passatempo"&&PT.nome==="radios")render();
+    });
+  }catch(e){
+    PT.radioCarregando=false;
+    ptMsg("📻 Não deu para tocar essa estação neste aparelho.","erro");
+    render();
+  }
+}
+document.addEventListener("input",ev=>{
+  const campo=ev.target.closest&&ev.target.closest("[data-pt-volume]");
+  if(!campo)return;
+  const volume=Number(campo.value);
+  ptSalvarRecorde("radio_volume",volume);
+  if(ptAudio)ptAudio.volume=volume/100;
+});
 function telaJogo(nome){
   const titulos={tetris:"🧱 Tetris",arkanoid:"🏓 Arkanoid",flappy:"🧹 Voo Mágico"};
   const controles={
@@ -3796,10 +4809,11 @@ function abrirApoio(){
 /* ---------------- navegação e ações ---------------- */
 function render(){
   pararCarrossel();
+  if(S.tela!=="passatempo"||PT.nome!=="radios")ptPararRadio();
   if(S.tela!=="jogo")pararJogo();
   const telas={
     inicio:telaInicio,anunciar:telaAnunciar,mensagens:telaMensagens,conversa:telaConversa,
-    favoritos:telaFavoritos,config:telaConfig,admin:telaAdmin,jogos:telaJogos,
+    favoritos:telaFavoritos,config:telaConfig,admin:telaAdmin,jogos:telaJogos,passatempo:telaPassatempo,
     perfil:()=>formPerfilHTML("config"),
     jogo:()=>telaJogo(S.jogoNome||"tetris")
   };
@@ -3811,7 +4825,8 @@ function render(){
     b.classList.toggle("ativo",b.dataset.tela===S.tela||
       (S.tela==="perfil"&&b.dataset.tela==="config")||
       (S.tela==="admin"&&b.dataset.tela==="config")||
-      (S.tela==="jogo"&&b.dataset.tela==="jogos")));
+      (S.tela==="jogo"&&b.dataset.tela==="jogos")||
+      (S.tela==="passatempo"&&b.dataset.tela==="jogos")));
   if(S.tela==="inicio"){
     iniciarCarrossel();
     const f=$("#form-busca");
@@ -4035,6 +5050,9 @@ document.addEventListener("click",async ev=>{
         toast("Dados locais apagados.");
       });break;
     case "jogar":S.jogoNome=el.dataset.jogo;S.tela="jogo";render();window.scrollTo({top:0});break;
+    case "pt-cat":PT.cat=el.dataset.cat;render();break;
+    case "pt-abrir":ptAbrir(el.dataset.nome);break;
+    case "pt-acao":ptAcao(el.dataset.op,el.dataset.valor);break;
     case "admin-aba":S.adminAba=el.dataset.aba;render();break;
     case "admin-sair":S.adminLiberado=false;ir("config");break;
     case "admin-google":adminGoogle();break;
