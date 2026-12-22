@@ -535,7 +535,9 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
     <p>O <strong>Penaforte Compra e Venda</strong> é uma vitrine local: aqui você vê produtos de moradores de Penaforte-CE e negocia direto com o vendedor pela conversa dentro do app, sem expor o WhatsApp de ninguém.</p>
     <p>⚠️ O app <strong>não recebe pagamentos</strong> e não participa da negociação nem da entrega. Combine tudo com cuidado, de preferência em local público, e nunca pague adiantado sem ver o produto.</p>
     <p>📄 Para usar o aplicativo, é preciso aceitar os <strong>Termos de Uso</strong> e a <strong>Política de Privacidade</strong>. O app só abre depois do aceite.</p>
-    <button class="btn verde grande" data-acao="aceitar-termos">Aceito os Termos e entrar</button>
+    <label class="check" style="text-align:left"><input type="checkbox" id="gate-termos"><span>Aceito os <strong>Termos de Uso</strong> e a <strong>Política de Privacidade</strong>.</span></label>
+    <p class="dica-termos" id="dica-gate-termos">☑️ Marque a caixinha para liberar o botão de entrar.</p>
+    <button class="btn verde grande" id="btn-aceitar-termos" data-acao="aceitar-termos" disabled>Entrar</button>
     <div class="acoes" style="justify-content:center">
       <button class="btn" data-acao="abrir-termos">Ler os Termos</button>
       <button class="btn" data-acao="abrir-privacidade">Privacidade</button>
@@ -3379,6 +3381,7 @@ document.addEventListener("click",async ev=>{
     case "abrir-termos":abrirTexto(TEXTO_TERMOS);break;
     case "abrir-privacidade":abrirTexto(TEXTO_PRIVACIDADE);break;
     case "aceitar-termos":
+      if(!$("#gate-termos")||!$("#gate-termos").checked){toast("Marque a caixinha dos Termos para entrar.");break;}
       LS.gravar("termos",true);$("#termos-gate").classList.remove("aberto");document.body.classList.remove("termos-pendentes");toast("Bem-vindo ao Penaforte Compra e Venda!");break;
     case "categoria":
       S.categoria=el.dataset.cat;S.limiteLocal=PAGINA_ANUNCIOS;
@@ -3551,7 +3554,22 @@ document.addEventListener("keydown",ev=>{
 });
 
 /* ---------------- início ---------------- */
+/* abrir sempre na vitrine: nenhum detalhe de anúncio aberto
+   sozinho (o WebView pode restaurar a página com o modal do
+   anúncio que estava aberto na sessão anterior) */
+fecharModal();S.detalheId=null;S.tela="inicio";
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&$("#foto-detalhe")){fecharModal();S.detalheId=null;}
+});
+window.addEventListener("pageshow",ev=>{
+  if(ev.persisted&&$("#foto-detalhe")){fecharModal();S.detalheId=null;S.tela="inicio";render();}
+});
 if(!LS.ler("termos",false)){document.body.classList.add("termos-pendentes");$("#termos-gate").classList.add("aberto");}
+{const cx=$("#gate-termos"),btn=$("#btn-aceitar-termos"),dica=$("#dica-gate-termos");
+ if(cx&&btn)cx.addEventListener("change",()=>{
+   btn.disabled=!cx.checked;
+   if(dica)dica.style.display=cx.checked?"none":"";
+ });}
 migrarConversas();
 ligarFormPapo();
 render();
