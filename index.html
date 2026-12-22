@@ -1989,6 +1989,16 @@ function formPerfilHTML(voltarPara){
   +botaoSalvarPerfilHTML(p,"Salvar e criar meu perfil")
   +'</form>';
 }
+/* Login nao pode ficar preso em "Entrando..." para sempre:
+   se o Firebase nao responder (rede lenta/sem resposta), desiste
+   com erro visivel e o botao volta ao normal para tentar de novo.
+   Se a resposta chegar depois, o onAuthStateChanged reconhece
+   a conta e a tela se atualiza sozinha. */
+function comTimeoutLogin(promessa,ms){
+  return Promise.race([promessa,new Promise((_,rej)=>setTimeout(()=>{
+    const e=new Error("tempo esgotado");e.code="pcv/login-timeout";rej(e);
+  },ms||15000))]);
+}
 function erroContaPt(e){
   const c=(e&&e.code)||"";
   const mapa={
@@ -2002,6 +2012,7 @@ function erroContaPt(e){
     "auth/user-disabled":"Essa conta foi desativada. Fale com o administrador.",
     "auth/too-many-requests":"Muitas tentativas seguidas. Espere um pouquinho e tente de novo.",
     "auth/network-request-failed":"Sem conexão agora. Confira a internet e tente de novo.",
+    "pcv/login-timeout":"Demorou demais para responder. Confira a internet e toque em entrar de novo.",
     "auth/operation-not-allowed":"O login com e-mail ainda não foi ativado pelo administrador. Tente de novo mais tarde."
   };
   return mapa[c]||("Não deu certo agora: "+(c||(e&&e.message)||"erro"));
@@ -2156,7 +2167,7 @@ function ligarFormPerfil(destino){
     const btn=fEntrar.querySelector("button[type=submit]");
     btn.disabled=true;btn.textContent="Entrando...";
     try{
-      const cred=await FB.auth.signInWithEmailAndPassword(conta.email,conta.senha);
+      const cred=await comTimeoutLogin(FB.auth.signInWithEmailAndPassword(conta.email,conta.senha));
       FB.uid=cred.user.uid;FB.email=cred.user.email||conta.email;FB.anonimo=false;
       sincronizarPerfilConta();
       if(perfilValido()){
@@ -2588,17 +2599,31 @@ async function adminEmail(){
   if(!/^[^\s@]+@gmail\.com$/.test(email))return mostrar("Use o Gmail do administrador, terminado em @gmail.com.");
   if(senha.length<6)return mostrar("A senha precisa ter pelo menos 6 letras ou números.");
   if(!FB.auth)return mostrar("O online ainda não ligou. Tente de novo em instantes.");
+  const btn=$("#form-admin-email button[type=submit]");
+  if(btn&&btn.disabled)return;
+  if(btn){btn.disabled=true;btn.textContent="Entrando...";}
   try{
-    toast("Entrando no painel...");
-    await FB.auth.signInWithEmailAndPassword(email,senha);
-    FB.uid=FB.auth.currentUser.uid;
-    FB.email=FB.auth.currentUser.email||email;
+    const cred=await comTimeoutLogin(FB.auth.signInWithEmailAndPassword(email,senha));
+    const usuario=(cred&&cred.user)||FB.auth.currentUser;
+    if(!usuario)throw new Error("sem usuario apos login");
+    FB.uid=usuario.uid;
+    FB.email=usuario.email||email;
     FB.anonimo=false;
     FB.adminOnline=!!(window.PCV_ADMIN_UID&&FB.uid===window.PCV_ADMIN_UID);
-    if(FB.adminOnline){escutarAnuncios();escutarDenuncias();toast("Bem-vindo, administrador!");}
-    else mostrar("Essa conta não é a do administrador.");
-    render();
+    if(FB.adminOnline){
+      toast("Bem-vindo, administrador!");
+      render();
+      try{escutarAnuncios();escutarDenuncias();}catch(e2){console.warn(e2);}
+    }else{
+      /* sem render() aqui: ele redesenharia a tela e apagaria
+         este erro (e a senha digitada) antes de a pessoa ler */
+      mostrar("Essa conta não é a do administrador.");
+    }
   }catch(e){mostrar(erroContaPt(e));}
+  finally{
+    const b=$("#form-admin-email button[type=submit]");
+    if(b){b.disabled=false;b.textContent="Entrar no painel";}
+  }
 }
 async function adminGoogle(){
   if(!FB.auth){toast("O Firebase ainda não está ligado.");return;}
