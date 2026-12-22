@@ -1769,7 +1769,14 @@ function telaAdmin(){
         :"Primeira vez aqui: crie um PIN de 4 a 6 números. Ele protege o painel <strong>neste aparelho</strong> (modo local).")
     +'</p>'
     +(online()&&!FB.adminOnline
-      ?'<p class="texto-tela">🌐 Online, o administrador de verdade é o UID cadastrado nas regras do Firestore. Entre com o Google do administrador:</p>'
+      ?'<p class="texto-tela">🌐 Entre no painel com o Gmail e a senha da conta do administrador:</p>'
+       +'<form class="formulario" id="form-admin-email">'
+       +'<div class="campo"><label for="adm-email">📧 Gmail do administrador</label>'
+       +'<input id="adm-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Ex.: maria@gmail.com"></div>'
+       +senhaHTML("adm-senha","Senha","current-password","Sua senha")
+       +'<div class="erro-campo" id="erro-admin-email"></div>'
+       +'<button class="btn verde grande" type="submit">Entrar no painel</button>'
+       +'</form>'
        +'<div class="lista"><button class="btn primario grande" data-acao="admin-google">Entrar com Google (administrador)</button>'
        +(FB.erroLogin?'<div class="item"><p>⚠️ Último erro do login: <strong>'+esc(FB.erroLogin)+'</strong></p></div>':"")
        +'</div>'
@@ -1906,6 +1913,30 @@ function abrirEdicaoAdmin(id){
       fecharModal();toast("Anúncio atualizado.");render();}
     catch(e){toast("Não deu para salvar agora: "+(e.code||e.message||"erro"));}
   });
+}
+function ligarFormAdminEmail(){
+  const f=$("#form-admin-email");if(!f)return;
+  f.addEventListener("submit",ev=>{ev.preventDefault();adminEmail();});
+}
+async function adminEmail(){
+  const erro=$("#erro-admin-email");
+  const mostrar=m=>{if(erro){erro.textContent=m;erro.style.display="block";}else toast(m);};
+  const email=($("#adm-email")?$("#adm-email").value:"").trim().toLowerCase();
+  const senha=$("#adm-senha")?$("#adm-senha").value:"";
+  if(!/^[^\s@]+@gmail\.com$/.test(email))return mostrar("Use o Gmail do administrador, terminado em @gmail.com.");
+  if(senha.length<6)return mostrar("A senha precisa ter pelo menos 6 letras ou números.");
+  if(!FB.auth)return mostrar("O online ainda não ligou. Tente de novo em instantes.");
+  try{
+    toast("Entrando no painel...");
+    await FB.auth.signInWithEmailAndPassword(email,senha);
+    FB.uid=FB.auth.currentUser.uid;
+    FB.email=FB.auth.currentUser.email||email;
+    FB.anonimo=false;
+    FB.adminOnline=!!(window.PCV_ADMIN_UID&&FB.uid===window.PCV_ADMIN_UID);
+    if(FB.adminOnline){escutarAnuncios();escutarDenuncias();toast("Bem-vindo, administrador!");}
+    else mostrar("Essa conta não é a do administrador.");
+    render();
+  }catch(e){mostrar(erroContaPt(e));}
 }
 async function adminGoogle(){
   if(!FB.auth){toast("O Firebase ainda não está ligado.");return;}
@@ -2678,7 +2709,7 @@ function render(){
   }
   if(S.tela==="anunciar")ligarFormAnuncio();
   if(S.tela==="perfil")ligarFormPerfil("config");
-  if(S.tela==="admin")ligarFormPin();
+  if(S.tela==="admin"){ligarFormPin();ligarFormAdminEmail();}
   if(S.tela==="conversa")ligarFormChat();
   if(S.tela==="jogo")iniciarJogo(S.jogoNome||"tetris");
   atualizarSelos();
