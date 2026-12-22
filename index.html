@@ -688,7 +688,8 @@ async function ligarFirebase(){
           uidAnterior=u.uid;
           FB.uid=u.uid;FB.email=u.email||null;FB.anonimo=!!u.isAnonymous;
           FB.adminOnline=!!(window.PCV_ADMIN_UID&&FB.uid===window.PCV_ADMIN_UID);
-          if(primeiro){primeiro=false;ok();return;}
+          if(primeiro){primeiro=false;sincronizarPerfilConta();ok();return;}
+          if(mudou)sincronizarPerfilConta();
           if(online()){
             if(mudou){S.anunciosRemotos=[];escutarAnuncios();escutarConversas();
               if(FB.adminOnline)escutarDenuncias();}
@@ -1395,8 +1396,35 @@ function lerCamposPerfil(comTelefone){
     cidade:$("#pf-cidade").value.trim()||"Penaforte-CE",aceitou:true,
     avatar:(S.avatarSel!=null?S.avatarSel:0)};
 }
-function salvarPerfilLocal(dados){
-  S.perfil=dados;LS.gravar("perfil",S.perfil);S.rascunhoPerfil=null;
+/* Perfil vinculado à conta: cada Gmail tem o seu perfil neste aparelho.
+   Conta logada -> chave pcv_perfil_<uid>; modo local -> pcv_perfil. */
+function chavePerfil(uid){
+  return uid?"perfil_"+uid:"perfil";
+}
+function sincronizarPerfilConta(){
+  if(FB.uid&&!FB.anonimo){
+    let p=LS.ler(chavePerfil(FB.uid),null);
+    if(!p){
+      /* migra o perfil antigo (único no aparelho) uma só vez, para a
+         primeira conta que entrar; depois ele some e não vaza p/ outra */
+      const antigo=LS.ler("perfil",null);
+      if(antigo&&antigo.nome){
+        p=antigo;LS.gravar(chavePerfil(FB.uid),p);
+        try{localStorage.removeItem("pcv_perfil");}catch(e){}
+      }
+    }
+    S.perfil=p;
+  }else if(online()){
+    /* visitante/anônimo online: não mostra perfil de conta anterior */
+    S.perfil=null;
+  }
+  S.avatarSel=null;S.rascunhoPerfil=null;
+}
+function salvarPerfilLocal(dados,uidConta){
+  S.perfil=dados;S.rascunhoPerfil=null;
+  const uid=uidConta||(FB.uid&&!FB.anonimo?FB.uid:null);
+  LS.gravar(chavePerfil(uid),dados);
+  if(uid){try{localStorage.removeItem("pcv_perfil");}catch(e){}}
 }
 function lerGmailSenha(idEmail,idSenha,exigirSenha){
   const email=($(idEmail)?$(idEmail).value:"").trim().toLowerCase();
@@ -1419,6 +1447,7 @@ async function contaSair(){
   if(!FB.auth)return;
   try{
     await FB.auth.signOut();
+    S.perfil=null;S.avatarSel=null;S.rascunhoPerfil=null;
     S.perfilAba="entrar";
     toast("Você saiu da conta. Para anunciar ou conversar, entre de novo.");
     render();
@@ -1443,7 +1472,9 @@ function ligarFormPerfil(destino){
     ev.preventDefault();
     const dados=lerCamposPerfil(true);if(!dados)return;
     if(!online()){
-      salvarPerfilLocal(dados);
+      const uidNovo=FB.auth.currentUser?FB.auth.currentUser.uid:null;
+      if(uidNovo){FB.uid=uidNovo;FB.email=conta.email;FB.anonimo=false;}
+      salvarPerfilLocal(dados,uidNovo);
       toast("Perfil criado! 🎉");
       irAposPerfil(destinoFinal);return;
     }
@@ -1475,7 +1506,9 @@ function ligarFormPerfil(destino){
     const btn=fEntrar.querySelector("button[type=submit]");
     btn.disabled=true;btn.textContent="Entrando...";
     try{
-      await FB.auth.signInWithEmailAndPassword(conta.email,conta.senha);
+      const cred=await FB.auth.signInWithEmailAndPassword(conta.email,conta.senha);
+      FB.uid=cred.user.uid;FB.email=cred.user.email||conta.email;FB.anonimo=false;
+      sincronizarPerfilConta();
       if(perfilValido()){
         toast("Bem-vindo de volta, "+S.perfil.nome+"! 👋");
         irAposPerfil(destinoFinal);
@@ -2785,6 +2818,8 @@ document.addEventListener("click",async ev=>{
       confirmar("Apagar perfil, favoritos, conversas e anúncios deste aparelho?",()=>{
         ["perfil","anuncios","favoritos","conversas","denuncias","bloqueados","adminPin","termos"]
           .forEach(k=>localStorage.removeItem("pcv_"+k));
+        Object.keys(localStorage).filter(k=>k.startsWith("pcv_perfil_"))
+          .forEach(k=>localStorage.removeItem(k));
         S.perfil=null;S.anunciosLocais=[];S.favoritos=[];S.conversas=[];S.conversaAtualId=null;
         S.denunciasLocais=[];S.bloqueados=[];S.adminLiberado=false;
         render();
