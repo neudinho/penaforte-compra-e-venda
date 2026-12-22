@@ -678,7 +678,7 @@ async function ligarFirebase(){
       await carregarScript(base+"firebase-firestore-compat.js");
     }
     firebase.initializeApp(window.FIREBASE_CONFIG);
-    FB.auth=firebase.auth();FB.db=firebase.firestore();
+    FB.auth=firebase.auth();FB.auth.languageCode="pt-BR";FB.db=firebase.firestore();
     await new Promise((ok,erro)=>{
       let primeiro=true,uidAnterior=null;
       FB.auth.onAuthStateChanged(async u=>{
