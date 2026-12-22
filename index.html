@@ -417,6 +417,9 @@ body.noturno .papo-aviso{background:#3a2d10;color:#ffd98a}
 .papo-quem{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;margin-bottom:3px}
 .papo-quem time{font-weight:700;opacity:.75}
 .papo-apagar{margin-left:auto;border:0;background:none;font-size:14px;padding:2px 4px}
+.papo-lista .bolha.eu{cursor:pointer}
+.papo-excluir{display:block;margin-top:8px;border:0;border-radius:999px;padding:8px 14px;background:#e11d48;color:#fff;font-weight:900;font-size:13.5px}
+.papo-excluir:active{transform:scale(.97)}
 .papo-enviar{padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--fundo);border-top:1px solid var(--borda)}
 .papo-enviar form{display:flex;gap:8px}
 .papo-enviar input{flex:1;min-width:0;border:1.5px solid var(--borda);border-radius:999px;padding:12px 15px;background:#fff;color:var(--texto);outline:none}
@@ -504,7 +507,7 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
         <input id="papo-texto" type="text" maxlength="120" placeholder="Pergunte ou responda rapidinho..." autocomplete="off">
         <button type="submit" id="papo-enviar-btn">Enviar</button>
       </form>
-      <p class="papo-dica" id="papo-dica">Até 120 caracteres, sem links. Uma mensagem a cada 60 segundos.</p>
+      <p class="papo-dica" id="papo-dica">Até 120 caracteres, sem links. Uma mensagem a cada 60 segundos. Toque na sua mensagem para excluir.</p>
     </div>
   </div>
 </div>
@@ -617,7 +620,7 @@ const S={
   consulta:{ids:[],cursor:null,temMais:false,carregando:false,carregada:false,erro:null},
   destaqueIds:[], limiteLocal:20, favBuscados:{}, detalheId:null,
   /* Papo de Penaforte: escuta so com o pop-up aberto */
-  papo:{aberto:false,msgs:[],parar:null,timer:null,dia:null,limpouDia:null,carregando:false,nova:false,conferiuBolinha:false}
+  papo:{aberto:false,msgs:[],parar:null,timer:null,dia:null,limpouDia:null,carregando:false,nova:false,conferiuBolinha:false,excluirId:null}
 };
 const PAGINA_ANUNCIOS=20;
 const online=()=>S.anunciosRemotos!==null;
@@ -1242,7 +1245,9 @@ function telaInicio(){
 
 /* ---------------- Papo de Penaforte ----------------
    Chat comunitario do dia: ultimas 10 mensagens, so texto
-   (120 caracteres, sem links), 1 mensagem a cada 15s.
+   (120 caracteres, sem links), 1 mensagem a cada 60s.
+   Tocar na propria mensagem mostra Excluir; ao excluir, a
+   espera de 60s recomeca do zero (app e regras).
    A escuta em tempo real so existe com o pop-up aberto.
    A meia-noite vira o dia: as mensagens de ontem somem da
    tela e sao apagadas na limpeza ao abrir. */
@@ -1278,11 +1283,15 @@ function desenharPapo(){
   }else{
     lista.innerHTML=S.papo.msgs.map(m=>{
       const eu=FB.uid&&m.autorId===FB.uid;
-      return '<div class="bolha '+(eu?"eu":"outro")+'">'
+      return '<div class="bolha '+(eu?"eu":"outro")+'"'
+        +(eu?' data-acao="papo-minha" data-id="'+m.id+'" title="Toque para excluir"':"")+'>'
         +'<div class="papo-quem">'+avatarHTML(m.avatar,20)
         +'<span>'+esc(m.nome||"Morador")+'</span><time>'+horaPapo(m.criadoEm)+'</time>'
         +(FB.adminOnline?'<button class="papo-apagar" data-acao="papo-apagar" data-id="'+m.id+'" aria-label="Apagar mensagem">🗑️</button>':"")
-        +'</div>'+esc(m.texto)+'</div>';
+        +'</div>'+esc(m.texto)
+        +(eu&&S.papo.excluirId===m.id
+          ?'<button class="papo-excluir" data-acao="papo-excluir-propria" data-id="'+m.id+'">🗑️ Excluir</button>':"")
+        +'</div>';
     }).join("");
     lista.scrollTop=lista.scrollHeight;
   }
@@ -1377,10 +1386,22 @@ function abrirPapo(){
   },500);
 }
 function fecharPapo(){
-  S.papo.aberto=false;
+  S.papo.aberto=false;S.papo.excluirId=null;
   $("#papo-fundo").classList.remove("aberto");
   pararEscutaPapo();
   clearInterval(S.papo.timer);S.papo.timer=null;
+}
+async function excluirMinhaMensagemPapo(id){
+  const agora=Date.now();
+  const lote=FB.db.batch();
+  lote.delete(FB.db.collection("papoPenaforte").doc(id));
+  /* grava o controle com o horario da exclusao: a espera de
+     60s recomeca do zero, no app e nas regras do servidor */
+  lote.set(FB.db.collection("papoControle").doc(FB.uid),{ultimaEm:agora});
+  await lote.commit();
+  LS.gravar("papoUltimo_"+FB.uid,agora);
+  S.papo.excluirId=null;
+  atualizarBotaoPapo();
 }
 async function enviarPapo(texto){
   const agora=Date.now();
@@ -1388,7 +1409,7 @@ async function enviarPapo(texto){
   const ref=FB.db.collection("papoPenaforte").doc();
   lote.set(ref,{autorId:FB.uid,nome:String(S.perfil.nome).slice(0,40),
     avatar:(S.perfil.foto||S.perfil.avatar||0),texto:texto,dia:diaPapo(agora),criadoEm:agora});
-  /* documento de controle: as regras conferem os 15s nele */
+  /* documento de controle: as regras conferem os 60s nele */
   lote.set(FB.db.collection("papoControle").doc(FB.uid),{ultimaEm:agora});
   await lote.commit();
   LS.gravar("papoUltimo_"+FB.uid,agora);
@@ -3328,6 +3349,20 @@ document.addEventListener("click",async ev=>{
         try{await FB.db.collection("papoPenaforte").doc(id).delete();
           toast("Mensagem apagada.");}
         catch(e){toast("Não deu para apagar agora.");}
+      });
+      break;}
+    case "papo-minha":{
+      /* tocar na propria mensagem mostra/esconde o Excluir */
+      S.papo.excluirId=S.papo.excluirId===id?null:id;
+      desenharPapo();
+      break;}
+    case "papo-excluir-propria":{
+      const m=S.papo.msgs.find(x=>x.id===id);
+      if(!m||m.autorId!==FB.uid)break;
+      confirmar("Excluir sua mensagem? O tempo de 60 segundos para enviar outra começa de novo.",async()=>{
+        try{await excluirMinhaMensagemPapo(id);
+          toast("Mensagem excluída. Aguarde 60 segundos para enviar outra.");}
+        catch(e){toast("Não deu para excluir agora.");}
       });
       break;}
     case "alternar-noturno":{
