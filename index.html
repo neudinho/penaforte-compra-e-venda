@@ -162,6 +162,11 @@ form.formulario{margin:12px 10px;background:#fff;border-radius:18px;padding:16px
 .perfil-topo{display:flex;align-items:center;gap:12px}
 .perfil-topo h3{margin:0}
 .gaveta button .avatar-mini{margin-right:8px}
+.senha-caixa{position:relative;display:block}
+.senha-caixa input{width:100%;padding-right:52px}
+.olho-senha{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:21px;padding:6px;line-height:1;cursor:pointer}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.dica-termos{font-size:12.5px;font-weight:700;color:var(--cinza);text-align:center;margin:8px 0 0}
 /* ---------- detalhe / modal ---------- */
 .modal-fundo{position:fixed;inset:0;background:rgba(2,6,23,.62);z-index:260;display:none;align-items:flex-end;justify-content:center}
 .modal-fundo.aberto{display:flex}
@@ -1263,12 +1268,22 @@ function avatarPickerHTML(sel){
     +'</div><small>4 masculinos e 4 femininos, de cores diferentes.</small></div>';
 }
 function camposPerfilHTML(p,comTelefone){
-  return '<div class="campo"><label for="pf-nome">Seu nome</label><input id="pf-nome" type="text" maxlength="60" placeholder="Ex.: Maria Silva" value="'+esc(p.nome||"")+'" required></div>'
+  return '<div class="campo"><label for="pf-nome">Nome/Apelido</label><input id="pf-nome" type="text" maxlength="60" placeholder="Ex.: Maria Silva" value="'+esc(p.nome||"")+'" required></div>'
   +avatarPickerHTML(S.avatarSel)
-  +(comTelefone?'<div class="campo"><label for="pf-tel">WhatsApp com DDD (opcional)</label><input id="pf-tel" type="tel" inputmode="tel" maxlength="16" placeholder="Ex.: 88 99999-9999" value="'+esc(p.telefone||"")+'"><small>Privado: não aparece nos anúncios nem para outros usuários.</small></div>':"")
-  +'<div class="campo"><label for="pf-bairro">Bairro</label><input id="pf-bairro" type="text" maxlength="60" placeholder="Ex.: Centro" value="'+esc(p.bairro||"")+'"></div>'
+  +'<div class="campo"><label for="pf-tel">WhatsApp com DDD (opcional)</label><input id="pf-tel" type="tel" inputmode="tel" maxlength="16" placeholder="Ex.: 88 99999-9999" value="'+esc(p.telefone||"")+'"><small>Privado: não aparece nos anúncios nem para outros usuários.</small></div>'
   +'<div class="campo"><label for="pf-cidade">Cidade</label><input id="pf-cidade" type="text" maxlength="60" value="'+esc(p.cidade||"Penaforte-CE")+'" required></div>'
-  +'<label class="check"><input type="checkbox" id="pf-termos" '+(p.aceitou?"checked":"")+'><span>Aceito os <strong>Termos de Uso</strong> e a <strong>Política de Privacidade</strong>.</span></label>';
+  +'<div class="campo"><label for="pf-bairro">Bairro</label><input id="pf-bairro" type="text" maxlength="60" placeholder="Ex.: Centro" value="'+esc(p.bairro||"")+'"></div>'
+  +'<div class="campo"><label for="pf-rua">Rua</label><input id="pf-rua" type="text" maxlength="80" placeholder="Ex.: Rua São José, 123" value="'+esc(p.rua||"")+'"></div>'
+  +'<label class="check"><input type="checkbox" id="pf-termos" '+(p.aceitou?"checked":"")+'><span>Aceito os <strong>Termos de Uso</strong> e a <strong>Política de Privacidade</strong>.</span></label>'
+  +'<p class="dica-termos" id="dica-termos"'+(p.aceitou?' style="display:none"':"")+'>☑️ Marque a caixinha dos Termos para liberar o botão.</p>';
+}
+function senhaHTML(id,label,autocomplete,placeholder){
+  return '<div class="campo"><label for="'+id+'">'+label+'</label>'
+  +'<span class="senha-caixa"><input id="'+id+'" type="password" autocomplete="'+autocomplete+'" maxlength="60" placeholder="'+placeholder+'">'
+  +'<button type="button" class="olho-senha" data-acao="ver-senha" data-alvo="'+id+'" aria-label="Mostrar ou esconder a senha">👁️</button></span></div>';
+}
+function botaoSalvarPerfilHTML(p,texto){
+  return '<button class="btn verde grande" type="submit" id="btn-salvar-perfil"'+(p.aceitou?"":" disabled")+'>'+texto+'</button>';
 }
 function contaLogadaHTML(){
   const p=S.perfil||{};
@@ -1293,7 +1308,7 @@ function formPerfilHTML(voltarPara){
     +'<form class="formulario" id="form-perfil">'
     +camposPerfilHTML(p,true)
     +'<div class="erro-campo" id="erro-perfil"></div>'
-    +'<button class="btn verde grande" type="submit">'+(perfilValido()?"Salvar perfil":"Completar meu perfil")+'</button>'
+    +botaoSalvarPerfilHTML(p,perfilValido()?"Salvar perfil":"Completar meu perfil")
     +'</form>';
   }
   /* modo local sem perfil: criar direto, sem e-mail */
@@ -1301,9 +1316,9 @@ function formPerfilHTML(voltarPara){
     return cab
     +'<p class="texto-tela">Crie seu perfil rapidinho — é ele que aparece para quem quiser comprar de você. Não precisa anunciar nada agora.</p>'
     +'<form class="formulario" id="form-criar-perfil">'
-    +camposPerfilHTML(p,false)
+    +camposPerfilHTML(p,true)
     +'<div class="erro-campo" id="erro-perfil"></div>'
-    +'<button class="btn verde grande" type="submit">Criar meu perfil</button>'
+    +botaoSalvarPerfilHTML(p,"Salvar e criar meu perfil")
     +'</form>';
   }
   /* online e não logado: duas opções claras */
@@ -1317,8 +1332,7 @@ function formPerfilHTML(voltarPara){
     +'<form class="formulario" id="form-entrar">'
     +'<div class="campo"><label for="en-email">📧 Seu Gmail</label>'
     +'<input id="en-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Ex.: maria@gmail.com" value="'+esc(p.email||"")+'"></div>'
-    +'<div class="campo"><label for="en-senha">Senha</label>'
-    +'<input id="en-senha" type="password" autocomplete="current-password" maxlength="60" placeholder="Sua senha"></div>'
+    +senhaHTML("en-senha","Senha","current-password","Sua senha")
     +'<div class="erro-campo" id="erro-perfil"></div>'
     +'<button class="btn primario grande" type="submit">Entrar</button>'
     +'<div class="acoes" style="justify-content:center"><button class="btn" type="button" data-acao="conta-esqueci">Esqueci minha senha</button></div>'
@@ -1327,14 +1341,13 @@ function formPerfilHTML(voltarPara){
   return cab+abas
   +'<p class="texto-tela">Crie seu perfil rapidinho — é ele que aparece para quem quiser comprar de você. Não precisa anunciar nada agora.</p>'
   +'<form class="formulario" id="form-criar-perfil">'
-  +camposPerfilHTML(p,false)
-  +'<div class="campo"><label for="ct-email">📧 Seu Gmail</label>'
+  +'<div class="campo"><label for="ct-email">📧 Gmail</label>'
   +'<input id="ct-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Ex.: maria@gmail.com" value="'+esc(p.email||"")+'">'
   +'<small>Use um Gmail terminado em @gmail.com. Ele não aparece para outros usuários.</small></div>'
-  +'<div class="campo"><label for="ct-senha">Crie uma senha</label>'
-  +'<input id="ct-senha" type="password" autocomplete="new-password" maxlength="60" placeholder="Mínimo de 6 letras ou números"></div>'
+  +senhaHTML("ct-senha","Senha","new-password","Mínimo de 6 letras ou números")
+  +camposPerfilHTML(p,true)
   +'<div class="erro-campo" id="erro-perfil"></div>'
-  +'<button class="btn verde grande" type="submit">Criar meu perfil</button>'
+  +botaoSalvarPerfilHTML(p,"Salvar e criar meu perfil")
   +'</form>';
 }
 function erroContaPt(e){
@@ -1360,6 +1373,7 @@ function guardarRascunhoPerfil(){
     nome:nome?nome.value:((S.rascunhoPerfil||{}).nome||""),
     telefone:$("#pf-tel")?$("#pf-tel").value:((S.rascunhoPerfil||{}).telefone||""),
     bairro:$("#pf-bairro")?$("#pf-bairro").value:((S.rascunhoPerfil||{}).bairro||""),
+    rua:$("#pf-rua")?$("#pf-rua").value:((S.rascunhoPerfil||{}).rua||""),
     cidade:$("#pf-cidade")?$("#pf-cidade").value:((S.rascunhoPerfil||{}).cidade||"Penaforte-CE"),
     aceitou:$("#pf-termos")?$("#pf-termos").checked:!!((S.rascunhoPerfil||{}).aceitou),
     avatar:S.avatarSel,
@@ -1372,12 +1386,12 @@ function mostrarErroPerfil(msg){
 }
 function lerCamposPerfil(comTelefone){
   const nome=$("#pf-nome").value.trim();
-  const tel=comTelefone&&$("#pf-tel")?$("#pf-tel").value.trim():"";
+  const tel=$("#pf-tel")?$("#pf-tel").value.trim():"";
   if(nome.length<2){mostrarErroPerfil("Escreva seu nome.");return null;}
   if(tel&&soDigitos(tel).length!==10&&soDigitos(tel).length!==11){
     mostrarErroPerfil("WhatsApp inválido. Use DDD + número, ex.: 88 99999-9999, ou deixe vazio.");return null;}
   if(!$("#pf-termos").checked){mostrarErroPerfil("É preciso aceitar os Termos e a Privacidade.");return null;}
-  return {nome,telefone:tel,bairro:$("#pf-bairro").value.trim(),
+  return {nome,telefone:tel,bairro:$("#pf-bairro").value.trim(),rua:$("#pf-rua")?$("#pf-rua").value.trim():"",
     cidade:$("#pf-cidade").value.trim()||"Penaforte-CE",aceitou:true,
     avatar:(S.avatarSel!=null?S.avatarSel:0)};
 }
@@ -1419,10 +1433,15 @@ function irAposPerfil(destino){
 }
 function ligarFormPerfil(destino){
   const destinoFinal=destino||"config";
+  const cxTermos=$("#pf-termos");
+  if(cxTermos)cxTermos.addEventListener("change",()=>{
+    const btn=$("#btn-salvar-perfil");if(btn)btn.disabled=!cxTermos.checked;
+    const dica=$("#dica-termos");if(dica)dica.style.display=cxTermos.checked?"none":"block";
+  });
   const fCriar=$("#form-criar-perfil");
   if(fCriar)fCriar.addEventListener("submit",async ev=>{
     ev.preventDefault();
-    const dados=lerCamposPerfil(false);if(!dados)return;
+    const dados=lerCamposPerfil(true);if(!dados)return;
     if(!online()){
       salvarPerfilLocal(dados);
       toast("Perfil criado! 🎉");
@@ -1444,7 +1463,7 @@ function ligarFormPerfil(destino){
       toast("Perfil criado! 🎉");
       irAposPerfil(destinoFinal);
     }catch(e){
-      btn.disabled=false;btn.textContent="Criar meu perfil";
+      btn.disabled=false;btn.textContent="Salvar e criar meu perfil";
       mostrarErroPerfil(erroContaPt(e));
     }
   });
@@ -1680,7 +1699,7 @@ function telaConfig(){
   +((perfilValido()&&(logadoConta()||!online()))
     ?'<div class="perfil-topo">'+avatarSVG(p.avatar||0,56)
       +'<div><h3>Meu perfil</h3><p style="margin:0"><strong>'+esc(p.nome)+'</strong><br>'
-      +esc(p.bairro||"")+(p.bairro?" &bull; ":"")+esc(p.cidade||"Penaforte-CE")
+      +[p.rua,p.bairro,p.cidade||"Penaforte-CE"].filter(Boolean).map(esc).join(" &bull; ")
       +(logadoConta()&&FB.email?'<br>Conta: '+esc(FB.email):"")
       +(p.telefone?'<br>WhatsApp (privado): '+esc(p.telefone):"")+'</p></div></div>'
       +'<div class="acoes"><button class="btn primario" data-acao="ir" data-tela="perfil">Editar perfil</button></div>'
@@ -2783,6 +2802,10 @@ document.addEventListener("click",async ev=>{
       S.avatarSel=parseInt(el.dataset.id,10)||0;
       $$(".avatar-opcao").forEach(b=>b.classList.toggle("sel",parseInt(b.dataset.id,10)===S.avatarSel));
       break;
+    case "ver-senha":{
+      const campo=document.getElementById(el.dataset.alvo);
+      if(campo){campo.type=campo.type==="password"?"text":"password";el.textContent=campo.type==="password"?"👁️":"🙈";}
+      break;}
     case "conta-esqueci":contaEsqueci();break;
     case "conta-sair":contaSair();break;
     case "admin-aprovar":mudarStatus(id,"aprovado","Anúncio aprovado e publicado! ✅");break;
