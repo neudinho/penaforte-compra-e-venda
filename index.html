@@ -396,6 +396,8 @@ body.noturno .chat-enviar input{background:#0f1930}
 .rodape-aviso ul{margin:0;padding-left:18px}
 body.noturno .rodape-aviso{background:#2a1a0c;border-color:#9a3412;color:#fed7aa}
 body.noturno .rodape-aviso h3{color:#fdba74}
+.rodape-credito{text-align:center;margin:14px 10px 4px;font-size:12.5px;font-weight:700;color:#64748b}
+body.noturno .rodape-credito{color:#94a3b8}
 
 
 /* ---------- Papo de Penaforte (chat comunitario do dia) ---------- */
@@ -492,22 +494,22 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
 </div>
 
 <div class="modal-fundo" id="modal-fundo"><div class="modal" id="modal-caixa"></div></div>
-<button id="papo-btn" data-acao="abrir-papo" aria-label="Abrir o Papo de Penaforte">💬 Papo<span id="papo-bolinha" aria-hidden="true"></span></button>
+<button id="papo-btn" data-acao="abrir-papo" aria-label="Abrir o Pergunta Aí">💬 Pergunta Aí<span id="papo-bolinha" aria-hidden="true"></span></button>
 <div id="papo-fundo">
-  <div class="papo-caixa" role="dialog" aria-label="Papo de Penaforte">
+  <div class="papo-caixa" role="dialog" aria-label="Pergunta Aí">
     <div class="papo-topo">
-      <div><h2>💬 Papo de Penaforte</h2>
-      <p>Conversa da comunidade — apaga à meia-noite</p></div>
-      <button class="fechar" data-acao="fechar-papo" aria-label="Fechar o Papo">✕</button>
+      <div><h2>💬 Pergunta Aí</h2>
+      <p>Tem alguma dúvida? Pergunte! Alguém da comunidade pode saber a resposta</p></div>
+      <button class="fechar" data-acao="fechar-papo" aria-label="Fechar o Pergunta Aí">✕</button>
     </div>
-    <p class="papo-aviso">⚠️ Papo de Penaforte: conversa com respeito! Xingamento ou qualquer tipo de ofensa será banido.</p>
+    <p class="papo-aviso">Atenção: Proibidos xingamentos, ofensas e desrespeito. Quem descumprir as regras poderá ser banido. Vamos manter um ambiente saudável para todos!</p>
     <div class="papo-lista" id="papo-lista"></div>
     <div class="papo-enviar">
       <form id="form-papo">
         <input id="papo-texto" type="text" maxlength="120" placeholder="Pergunte ou responda rapidinho..." autocomplete="off">
         <button type="submit" id="papo-enviar-btn">Enviar</button>
       </form>
-      <p class="papo-dica" id="papo-dica">Até 120 caracteres, sem links. Uma mensagem a cada 60 segundos. Toque na sua mensagem para excluir.</p>
+      <p class="papo-dica" id="papo-dica">Até 120 caracteres, sem links. Uma mensagem a cada 60 segundos. Apaga à meia-noite. Toque na sua mensagem para excluir.</p>
     </div>
   </div>
 </div>
@@ -1241,7 +1243,8 @@ function telaInicio(){
   +'<li>Confira o produto antes de pagar e desconfie de preço muito abaixo do normal.</li>'
   +'<li>Nunca compartilhe códigos, senhas ou dados do seu banco.</li>'
   +'<li>Viu algo suspeito? Denuncie o anúncio ou a conversa dentro do app.</li>'
-  +'</ul></footer>';
+  +'</ul></footer>'
+  +'<div class="rodape-credito">Desenvolvido por: Neudinho</div>';
 }
 
 
@@ -1277,11 +1280,11 @@ function horaPapo(ts){
 function desenharPapo(){
   const lista=$("#papo-lista");if(!lista)return;
   if(!online()){
-    lista.innerHTML='<div class="chat-vazio">📱 O Papo de Penaforte precisa de internet.<br>Quando o online ligar, a conversa da comunidade aparece aqui.</div>';
+    lista.innerHTML='<div class="chat-vazio">📱 O Pergunta Aí precisa de internet.<br>Quando o online ligar, as perguntas da comunidade aparecem aqui.</div>';
   }else if(S.papo.carregando&&!S.papo.msgs.length){
     lista.innerHTML='<div class="chat-vazio">Carregando a conversa de hoje...</div>';
   }else if(!S.papo.msgs.length){
-    lista.innerHTML='<div class="chat-vazio">Ninguém falou ainda hoje.<br>Pergunte ou responda rapidinho aqui embaixo 👇</div>';
+    lista.innerHTML='<div class="chat-vazio">Ninguém perguntou ainda hoje.<br>Tem alguma dúvida? Pergunte! Alguém da comunidade pode saber a resposta 👇</div>';
   }else{
     lista.innerHTML=S.papo.msgs.map(m=>{
       const eu=FB.uid&&m.autorId===FB.uid;
@@ -1328,7 +1331,7 @@ function escutarPapo(){
       S.papo.carregando=false;
       console.warn("Papo de Penaforte nao carregou.",e);
       const lista=$("#papo-lista");
-      if(lista)lista.innerHTML='<div class="chat-vazio">Não deu para carregar a conversa agora.<br>Feche e abra o Papo de novo daqui a pouco.</div>';
+      if(lista)lista.innerHTML='<div class="chat-vazio">Não deu para carregar a conversa agora.<br>Feche e abra o Pergunta Aí de novo daqui a pouco.</div>';
     });
 }
 async function limparPapoAntigo(){
@@ -1424,12 +1427,12 @@ function ligarFormPapo(){
     if(!texto)return;
     if(!podeEnviarPapo()){
       fecharPapo();
-      S.avisoPerfil="Para falar no Papo de Penaforte, crie seu perfil ou entre.";
+      S.avisoPerfil="Para falar no Pergunta Aí, crie seu perfil ou entre.";
       S.retornoAposPerfil={tipo:"papo"};
       ir("perfil");return;
     }
     if(texto.length>120){toast("Mensagem muito longa: até 120 caracteres.");return;}
-    if(temLinkPapo(texto)){toast("No Papo não pode mandar link. 🚫");return;}
+    if(temLinkPapo(texto)){toast("No Pergunta Aí não pode mandar link. 🚫");return;}
     if(esperaPapo()>0){atualizarBotaoPapo();return;}
     campo.value="";
     try{await enviarPapo(texto);atualizarBotaoPapo();}
@@ -1826,7 +1829,7 @@ function avatarPickerHTML(sel){
     +'<button type="button" class="foto-perfil-trocar" id="foto-perfil-trocar" data-acao="trocar-foto-perfil"'
     +(S.fotoUltima?"":' style="display:none"')+'>Trocar foto</button>'
     +'<input id="pf-foto" type="file" accept="image/*" hidden>'
-    +'</div><small>5 avatares femininos e 5 masculinos, ou uma foto sua da galeria/câmera. A foto fica pequena e aparece no seu perfil, nas conversas e no Papo.</small></div>';
+    +'</div><small>5 avatares femininos e 5 masculinos, ou uma foto sua da galeria/câmera. A foto fica pequena e aparece no seu perfil, nas conversas e no Pergunta Aí.</small></div>';
 }
 function camposPerfilHTML(p,comTelefone){
   return '<div class="campo"><label for="pf-nome">Nome/Apelido</label><input id="pf-nome" type="text" maxlength="60" placeholder="Ex.: Maria Silva" value="'+esc(p.nome||"")+'" required></div>'
@@ -3347,7 +3350,7 @@ document.addEventListener("click",async ev=>{
     case "fechar-papo":fecharPapo();break;
     case "papo-apagar":{
       if(!FB.adminOnline)break;
-      confirmar("Apagar esta mensagem do Papo de Penaforte?",async()=>{
+      confirmar("Apagar esta mensagem do Pergunta Aí?",async()=>{
         try{await FB.db.collection("papoPenaforte").doc(id).delete();
           toast("Mensagem apagada.");}
         catch(e){toast("Não deu para apagar agora.");}
