@@ -170,6 +170,17 @@ img.avatar-mini{object-fit:cover;background:#e2e8f0}
 .perfil-topo{display:flex;align-items:center;gap:12px}
 .perfil-topo h3{margin:0}
 .gaveta button .avatar-mini{margin-right:8px}
+/* nivel embaixo do avatar: Gratuito=Prata, Premium=Bronze, Loja=Ouro */
+.avatar-nivel{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;flex:none;line-height:1}
+.avatar-nivel .nivel{margin-top:2px;font-size:9px;font-weight:900;letter-spacing:.03em;white-space:nowrap}
+.avatar-nivel .nivel-prata{color:#64748b}
+.avatar-nivel .nivel-bronze{color:#9a5b2e}
+.avatar-nivel .nivel-ouro{color:#a87b00}
+body.noturno .avatar-nivel .nivel-prata{color:#cbd5e1}
+body.noturno .avatar-nivel .nivel-bronze{color:#e8b07d}
+body.noturno .avatar-nivel .nivel-ouro{color:#fcd34d}
+.gaveta button .avatar-nivel{margin-right:8px}
+.gaveta button .avatar-nivel .avatar-mini{margin-right:0}
 .senha-caixa{position:relative;display:block}
 .senha-caixa input{width:100%;padding-right:52px}
 .olho-senha{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:21px;padding:6px;line-height:1;cursor:pointer}
@@ -195,11 +206,13 @@ img.avatar-mini{object-fit:cover;background:#e2e8f0}
 /* ---------- gaveta / toast / termos ---------- */
 .gaveta-fundo{position:fixed;inset:0;background:rgba(2,6,23,.5);z-index:70;display:none}
 .gaveta-fundo.aberta{display:block}
-.gaveta{position:absolute;left:0;top:0;bottom:0;width:min(300px,84vw);background:#fff;padding:18px 14px;overflow-y:auto;animation:entra .2s ease}
+.gaveta{position:absolute;left:0;top:0;bottom:0;width:min(300px,84vw);background:#fff;padding:18px 14px;overflow-y:auto;animation:entra .2s ease;display:flex;flex-direction:column}
+.gaveta>*{flex:none}
 .gaveta img{width:92px;height:92px;object-fit:contain;display:block;margin:0 auto 4px}
 .gaveta h3{text-align:center;margin:2px 0 14px;font-size:16px}
 .gaveta button{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 10px;font-size:15.5px;font-weight:700;border-radius:12px}
 .gaveta button:active{background:#eef2f7}
+.gaveta-versao{margin-top:auto;padding:16px 10px 2px;border-top:1px solid var(--borda);color:var(--cinza);font-size:13px;font-weight:700;text-align:center}
 #toast{position:fixed;z-index:320;left:50%;bottom:104px;transform:translate(-50%,20px);background:#111827;color:#fff;padding:13px 18px;border-radius:14px;font-weight:700;font-size:14.5px;opacity:0;pointer-events:none;transition:all .25s;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #toast.mostrar{opacity:1;transform:translate(-50%,0)}
 #termos-gate{position:fixed;inset:0;background:linear-gradient(170deg,var(--azul) 45%,var(--verde-esc));z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
@@ -432,28 +445,17 @@ body.noturno .papo-enviar input{background:#0f1930}
 .papo-dica{font-size:11.5px;color:var(--cinza);text-align:center;margin:6px 0 0}
 
 
-/* ---------- aviso flutuante de apoio ao projeto ---------- */
-.apoio-aviso{position:fixed;z-index:65;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));width:min(94vw,520px);display:flex;gap:12px;align-items:flex-start;background:#fff;color:var(--texto);border:1px solid var(--borda);border-radius:20px;padding:14px 42px 14px 14px;box-shadow:0 16px 40px rgba(15,23,42,.28);animation:apoio-sobe .3s ease}
-.apoio-aviso[hidden]{display:none}
-body.termos-pendentes .apoio-aviso{display:none!important}
-@keyframes apoio-sobe{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+/* ---------- apoio ao projeto: banner no carrossel + janela do Pix ---------- */
+.slide.apoio-slide h2{font-size:29px}
+.slide.apoio-slide h2 span{color:#a7f3ea}
+.apoio-pix-logo{flex:none;background:#fff;border-radius:20px;padding:16px 14px 10px;text-align:center;box-shadow:0 8px 20px rgba(4,47,46,.35)}
+.apoio-pix-logo svg{display:block;margin:0 auto}
+.apoio-pix-logo b{display:block;margin-top:4px;color:#0f766e;font-size:24px;line-height:1;letter-spacing:-.02em}
 .apoio-coracao{flex:none;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#f43f5e,#be123c);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(190,18,60,.35)}
-.apoio-texto{min-width:0}
-.apoio-texto strong{display:block;font-size:16.5px;line-height:1.2}
-.apoio-texto p{margin:4px 0 10px;font-size:13.5px;line-height:1.45;color:var(--cinza)}
-.apoio-btn{border:0;border-radius:999px;padding:11px 18px;background:linear-gradient(135deg,#16a34a,#0a7a3d);color:#fff;font-weight:900;font-size:13.5px;letter-spacing:.03em;box-shadow:0 6px 16px rgba(10,122,61,.35)}
-.apoio-btn:active{transform:scale(.97)}
-.apoio-fechar{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:#eef2f7;color:#475569;font-size:15px;font-weight:900;line-height:1}
-.apoio-fechar:active{transform:scale(.94)}
-body.noturno .apoio-aviso{background:#151f33;border-color:#24334d}
-body.noturno .apoio-fechar{background:#1e2c47;color:#cbd5e1}
 .apoio-modal{text-align:center}
 .apoio-modal .apoio-coracao{margin:0 auto 10px}
 .apoio-qr{margin:14px auto 6px}
 .apoio-qr svg{display:block;margin:0 auto;width:min(70vw,240px);height:auto;background:#fff;border:1px solid var(--borda);border-radius:18px}
-.apoio-nome{margin:8px 0 2px}
-.apoio-chave{margin:12px 0;background:#eef2f7;border:1.5px dashed #94a3b8;border-radius:14px;padding:12px;font-size:14px;font-weight:800;word-break:break-all;user-select:all;-webkit-user-select:all}
-body.noturno .apoio-chave{background:#0f1930;border-color:#475569}
 .apoio-passos{text-align:left;margin:14px 0 6px;padding-left:22px}
 .apoio-voluntario{font-weight:700}
 
@@ -517,6 +519,7 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
     <button data-acao="abrir-termos">📄 Termos de Uso</button>
     <button data-acao="abrir-privacidade">🔒 Privacidade</button>
     <button data-acao="fechar-gaveta">✕ Fechar menu</button>
+    <p class="gaveta-versao" id="gaveta-versao"></p>
   </div>
 </div>
 
@@ -542,15 +545,6 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
   </div>
 </div>
 
-<div id="apoio-aviso" class="apoio-aviso" role="dialog" aria-label="Ajude a manter o projeto" hidden>
-  <div class="apoio-coracao" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
-  <div class="apoio-texto">
-    <strong>Ajude a manter o projeto!</strong>
-    <p>Ajude a manter o aplicativo no ar, melhorar os recursos e trazer novidades.</p>
-    <button class="apoio-btn" data-acao="apoio-abrir">APOIAR O PROJETO</button>
-  </div>
-  <button class="apoio-fechar" data-acao="apoio-fechar" aria-label="Fechar aviso de apoio">✕</button>
-</div>
 
 <div id="toast" role="status"></div>
 <!-- Faixa de atualizacao do APK: so aparece dentro do aplicativo,
@@ -595,6 +589,9 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
    firebase-config.js preenchido, usa o Firestore (ver README.md).
    ============================================================ */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* Versao exibida no fim do menu lateral. Atualizar so aqui,
+   junto com o versionName do apk-version.json, a cada APK novo. */
+const VERSAO_APP="1.1";
 const DIA=86400000, VALIDADE_DIAS=30;
 /* Destaque permanente de afiliado: gravado com fim bem distante
    para a consulta atual de destaques encontrar o anuncio. A regra
@@ -720,6 +717,59 @@ function destaqueAtivo(a){
 }
 function publicos(){
   return todosAnuncios().filter(a=>a.status==="aprovado"&&!expirado(a)&&!estaBloqueado(a));
+}
+/* Limite de 3 anuncios ativos por conta de morador.
+   Conta como ativo: pendente (aguardando aprovacao) e aprovado
+   ainda dentro da validade. Nao conta: vendido, rejeitado,
+   expirado nem excluido. Quem ja tem mais de 3 nao perde nada:
+   so nao cria/reativa/renova outro ate voltar a 3 ou menos.
+   Administrador (PCV_ADMIN_UIDS) nao tem limite, para os
+   afiliados dele caberem. A contagem confere direto no
+   Firestore na hora de enviar (consulta so dos anuncios do
+   proprio dono), sem depender da vitrine paginada nem do que
+   esta carregado na tela. */
+const LIMITE_ANUNCIOS_MORADOR=3;
+function ehContaAdmin(){
+  return !!(FB.uid&&((window.PCV_ADMIN_UIDS||[]).includes(FB.uid)
+    ||FB.uid===window.PCV_ADMIN_UID));
+}
+function anuncioContaNoLimite(a){
+  return !!(a&&!a.exemplo&&(a.status==="pendente"
+    ||(a.status==="aprovado"&&!expirado(a))));
+}
+function contarAtivosLimite(lista,excluirId){
+  const vistos=new Set();let total=0;
+  (lista||[]).forEach(a=>{
+    if(!a||a.id===excluirId||vistos.has(a.id))return;
+    vistos.add(a.id);
+    if(anuncioContaNoLimite(a))total++;
+  });
+  return total;
+}
+function meusAtivosCarregados(excluirId){
+  return contarAtivosLimite(anunciosBase().filter(meuAnuncio),excluirId);
+}
+async function conferirLimiteAnuncios(excluirId){
+  if(ehContaAdmin())return{liberado:true,total:0,admin:true};
+  let total;
+  if(online()&&FB.db&&FB.uid){
+    const snap=await FB.db.collection("anuncios")
+      .where("ownerId","==",FB.uid).get();
+    /* soma tambem anuncio antigo deste aparelho (dono=deviceId)
+       que por acaso esteja carregado, sem contar duas vezes */
+    const antigos=anunciosBase().filter(a=>a.ownerId===deviceId);
+    total=contarAtivosLimite(
+      [...snap.docs.map(docParaAnuncio),...antigos],excluirId);
+  }else{
+    total=meusAtivosCarregados(excluirId);
+  }
+  return{liberado:total<LIMITE_ANUNCIOS_MORADOR,total,admin:false};
+}
+function textoLimiteAnuncios(total){
+  return "Você já tem "+total+" anúncios ativos. O limite é "
+    +LIMITE_ANUNCIOS_MORADOR+" por conta. Para anunciar outro, "
+    +"exclua ou marque como vendido um dos atuais em "
+    +"Configurações > Meus anúncios.";
 }
 function salvarLocais(){LS.gravar("anuncios",S.anunciosLocais);}
 function salvarFavoritos(){LS.gravar("favoritos",S.favoritos);}
@@ -984,6 +1034,7 @@ function docParaConversa(doc){
   const ms=v=>v&&v.toMillis?v.toMillis():v;
   const outroId=(d.participantes||[]).find(x=>x!==FB.uid)||"";
   return {...d,id:doc.id,outroId,outroAvatar:(d.avatares&&d.avatares[outroId])||0,
+    outroNivel:nivelNormalizado(d.niveis&&d.niveis[outroId]),
     outroNome:(d.nomes&&d.nomes[outroId])||"Usuário",
     criadaEm:ms(d.criadaEm),expiraEm:ms(d.expiraEm),ultimaEm:ms(d.ultimaEm),
     mensagens:(d.mensagens||[]).map(m=>({...m,quando:ms(m.quando)}))};
@@ -1016,7 +1067,8 @@ function escutarConversas(){
 }
 async function gravarConversaOnline(c){
   const copia={anuncioId:c.anuncioId,titulo:c.titulo,participantes:c.participantes,
-    nomes:c.nomes||{},avatares:c.avatares||{},criadaEm:c.criadaEm,expiraEm:c.expiraEm,
+    nomes:c.nomes||{},avatares:c.avatares||{},niveis:c.niveis||{},
+    criadaEm:c.criadaEm,expiraEm:c.expiraEm,
     ultimaEm:c.ultimaEm,mensagens:c.mensagens||[]};
   if(c._nova){
     const ref=await FB.db.collection("conversas").add(copia);c.id=ref.id;c._nova=false;
@@ -1189,7 +1241,7 @@ function anunciosDestaque(){
   return [...mapa.values()].sort((x,y)=>(y.criadoEm||0)-(x.criadoEm||0));
 }
 function slidesCarrossel(){
-  const slides=[{tipo:"anuncie"}];
+  const slides=[{tipo:"anuncie"},{tipo:"apoio"}];
   const dest=anunciosDestaque().slice(0,CARROSSEL_MAX_DESTAQUES);
   dest.forEach(a=>slides.push({tipo:"anuncio",a}));
   return slides;
@@ -1202,6 +1254,13 @@ function carrosselHTML(){
       return '<button class="slide" style="background:linear-gradient(120deg,#15803d,#052e16)" data-acao="ir" data-tela="anunciar">'
         +'<span><h2>Anuncie<span>Grátis!</span></h2><p>Venda mais rápido em Penaforte!</p></span>'
         +'<svg width="122" height="122" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 42v18l44 20V22z" fill="#fff"/><ellipse cx="58" cy="51" rx="10" ry="29" fill="#dc2626"/><ellipse cx="58" cy="51" rx="5" ry="19" fill="#7f1d1d"/><path d="M22 60l6 24a6 6 0 0 0 12-3l-5-18z" fill="#f59e0b"/><path d="M78 30l10-8M82 51h13M78 72l10 8" stroke="#fde047" stroke-width="6" stroke-linecap="round"/></svg></button>';
+    }
+    if(s.tipo==="apoio"){
+      return '<button class="slide apoio-slide" style="background:linear-gradient(120deg,#0d9488,#042f2e)" data-acao="apoio-abrir" aria-label="Ajude a manter o projeto pelo Pix">'
+        +'<span><h2>Ajude a manter<span>o projeto!</span></h2><p>❤️ Toque aqui para apoiar com Pix, qualquer valor.</p></span>'
+        +'<span class="apoio-pix-logo" aria-hidden="true">'
+        +'<svg width="64" height="64" viewBox="0 0 100 100"><g fill="none" stroke="#32bcad" stroke-width="9" stroke-linejoin="round"><path d="M50 8 L92 50 L50 92 L8 50 Z"/></g><path d="M50 30 L70 50 L50 70 L30 50 Z" fill="#32bcad"/></svg>'
+        +'<b>pix</b></span></button>';
     }
     const a=s.a;
     const foto=fotoCapa(a);
@@ -1435,7 +1494,7 @@ function desenharPapo(){
       const eu=FB.uid&&m.autorId===FB.uid;
       return '<div class="bolha '+(eu?"eu":"outro")+'"'
         +(eu?' data-acao="papo-minha" data-id="'+m.id+'" title="Toque para excluir"':"")+'>'
-        +'<div class="papo-quem">'+avatarHTML(m.avatar,20)
+        +'<div class="papo-quem">'+avatarComNivelHTML(m.avatar,20,m.nivel)
         +'<span>'+esc(m.nome||"Morador")+'</span><time>'+horaPapo(m.criadoEm)+'</time>'
         +(FB.adminOnline?'<button class="papo-apagar" data-acao="papo-apagar" data-id="'+m.id+'" aria-label="Apagar mensagem">🗑️</button>':"")
         +'</div>'+esc(m.texto)
@@ -1686,9 +1745,11 @@ async function abrirConversaAnuncio(id){
     c={id:novoId(),anuncioId:a.id,titulo:a.titulo,preco:a.preco==null?null:a.preco,
       outroId,outroNome:a.exemplo?"Anúncio de exemplo":(a.vendedor||"Vendedor"),
       outroAvatar:(a.vendedorFoto||a.vendedorAvatar||0),
+      outroNivel:nivelNormalizado(a.vendedorNivel),
       participantes:[meuIdChat(),outroId],
       nomes:{[meuIdChat()]:S.perfil.nome,[outroId]:a.vendedor||"Vendedor"},
       avatares:{[meuIdChat()]:(S.perfil.foto||S.perfil.avatar||0),[outroId]:(a.vendedorFoto||a.vendedorAvatar||0)},
+      niveis:{[meuIdChat()]:meuNivel(),[outroId]:nivelNormalizado(a.vendedorNivel)},
       exemplo:!!a.exemplo,criadaEm:agora,expiraEm:agora+CONVERSA_DIAS*DIA,
       ultimaEm:agora,mensagens:[],_nova:online()&&!a.exemplo};
     try{
@@ -1702,6 +1763,8 @@ async function abrirConversaAnuncio(id){
   }
   /* se troquei minha foto/avatar, a conversa existente acompanha */
   const meuAvatarAgora=S.perfil.foto||S.perfil.avatar||0;
+  if(!c.niveis)c.niveis={};
+  if(c.niveis[meuIdChat()]!==meuNivel())c.niveis[meuIdChat()]=meuNivel();
   if(c.avatares&&c.avatares[meuIdChat()]!==meuAvatarAgora){
     c.avatares[meuIdChat()]=meuAvatarAgora;
     try{
@@ -1723,7 +1786,7 @@ function telaConversa(){
   const msgs=c.mensagens||[];
   return '<div class="cabecalho-tela"><button class="voltar" data-acao="ir" data-tela="mensagens">‹</button>'
   +'<h2>'+esc(c.titulo)+'</h2></div>'
-  +'<div class="chat-topo item"><h3>'+avatarHTML(c.outroAvatar,30)+' '+esc(c.outroNome||"Vendedor")
+  +'<div class="chat-topo item"><h3>'+avatarComNivelHTML(c.outroAvatar,30,c.outroNivel)+' '+esc(c.outroNome||"Vendedor")
   +(c.preco!=null?' &bull; '+precoFmt({preco:c.preco}):"")+'</h3>'
   +'<p>Conversa criada em '+dataFmt(c.criadaEm)+' &bull; ⏳ '+diasConversa(c)+'</p>'
   +'<div class="acoes"><button class="btn" data-acao="abrir-anuncio" data-id="'+c.anuncioId+'">Ver anúncio</button>'
@@ -1876,9 +1939,11 @@ function abrirAvisos(){
     +'<button class="btn primario grande" data-acao="fechar-modal">Fechar</button></div>');
 }
 function atualizarSelos(){
+  const gv=$("#gaveta-versao");
+  if(gv)gv.textContent="Versão "+VERSAO_APP;
   const gp=$("#gaveta-perfil");
   if(gp)gp.innerHTML=(perfilValido()&&(logadoConta()||!online()))
-    ?avatarHTML(S.perfil.foto||S.perfil.avatar||0,30)+' Meu perfil — '+esc(S.perfil.nome)
+    ?avatarComNivelHTML(S.perfil.foto||S.perfil.avatar||0,30,meuNivel())+' Meu perfil — '+esc(S.perfil.nome)
     :"👤 Entrar / Criar perfil";
   const sm=$("#selo-mensagens"),ss=$("#selo-sino");
   const nl=naoLidasTotal();
@@ -1926,6 +1991,28 @@ function avatarHTML(valor,tamanho){
   if(fotoPerfilValida(valor))
     return '<img class="avatar-mini" width="'+t+'" height="'+t+'" src="'+valor+'" alt="Foto de perfil">';
   return avatarDesenhoHTML(typeof valor==="number"?valor:0,t);
+}
+/* Nivel da pessoa, lido num lugar so: Gratuito = Prata (padrao
+   de todo mundo hoje), Premium = Bronze, Loja = Ouro. Assinatura
+   ainda nao existe; o perfil guarda nivel:"prata" e, quando a
+   assinatura entrar, so este campo muda. Dado antigo/sem nivel
+   ou valor desconhecido cai em Prata. */
+const NIVEIS={prata:"Prata",bronze:"Bronze",ouro:"Ouro",
+  gratuito:"prata",premium:"bronze",loja:"ouro"};
+function nivelNormalizado(v){
+  const k=String(v||"").trim().toLowerCase();
+  const n=NIVEIS[k];
+  return (n==="Prata"||n==="Bronze"||n==="Ouro")?k:(n||"prata");
+}
+function rotuloNivel(v){return NIVEIS[nivelNormalizado(v)];}
+function nivelDoPerfil(perfil){
+  return nivelNormalizado(perfil&&(perfil.nivel||perfil.plano));
+}
+function meuNivel(){return nivelDoPerfil(S.perfil);}
+function avatarComNivelHTML(valor,tamanho,nivel){
+  const n=nivelNormalizado(nivel);
+  return '<span class="avatar-nivel">'+avatarHTML(valor,tamanho)
+    +'<span class="nivel nivel-'+n+'">'+NIVEIS[n]+'</span></span>';
 }
 /* Foto de perfil: quadrada, recorte no centro, 128px e poucos KB.
    Fica no perfil da conta no aparelho; sem Firebase Storage. */
@@ -2002,7 +2089,7 @@ function botaoSalvarPerfilHTML(p,texto){
 }
 function contaLogadaHTML(){
   const p=S.perfil||{};
-  return '<div class="lista"><div class="item"><div class="perfil-topo">'+avatarHTML(p.foto||p.avatar||0,56)
+  return '<div class="lista"><div class="item"><div class="perfil-topo">'+avatarComNivelHTML(p.foto||p.avatar||0,56,nivelDoPerfil(p))
     +'<div><h3>'+esc(p.nome||"Meu perfil")+'</h3>'
     +'<p style="margin:0">📧 '+esc(FB.email||"conta Google")+'<br><small>Seu e-mail não aparece nos anúncios nem para outros usuários.</small></p></div></div>'
     +'<div class="acoes"><button class="btn" type="button" data-acao="conta-sair">Sair da conta</button></div></div></div>';
@@ -2102,7 +2189,7 @@ function guardarRascunhoPerfil(){
     rua:$("#pf-rua")?$("#pf-rua").value:((S.rascunhoPerfil||{}).rua||""),
     cidade:$("#pf-cidade")?$("#pf-cidade").value:((S.rascunhoPerfil||{}).cidade||"Penaforte-CE"),
     aceitou:$("#pf-termos")?$("#pf-termos").checked:!!((S.rascunhoPerfil||{}).aceitou),
-    avatar:S.avatarSel,foto:S.fotoSel,
+    avatar:S.avatarSel,foto:S.fotoSel,nivel:meuNivel(),
     email:($("#ct-email")?$("#ct-email").value:($("#en-email")?$("#en-email").value:"")).trim()};
 }
 function mostrarErroPerfil(msg){
@@ -2119,7 +2206,8 @@ function lerCamposPerfil(comTelefone){
   if(!$("#pf-termos").checked){mostrarErroPerfil("É preciso aceitar os Termos e a Privacidade.");return null;}
   return {nome,telefone:tel,bairro:$("#pf-bairro").value.trim(),rua:$("#pf-rua")?$("#pf-rua").value.trim():"",
     cidade:$("#pf-cidade").value.trim()||"Penaforte-CE",aceitou:true,
-    avatar:(S.avatarSel!=null?S.avatarSel:0),foto:(S.fotoSel||null)};
+    avatar:(S.avatarSel!=null?S.avatarSel:0),foto:(S.fotoSel||null),
+    nivel:meuNivel()};
 }
 /* Perfil vinculado à conta: cada Gmail tem o seu perfil neste aparelho.
    Conta logada -> chave pcv_perfil_<uid>; modo local -> pcv_perfil. */
@@ -2138,6 +2226,7 @@ function sincronizarPerfilConta(){
         try{localStorage.removeItem("pcv_perfil");}catch(e){}
       }
     }
+    if(p)p.nivel=nivelDoPerfil(p);
     S.perfil=p;
   }else if(online()){
     /* visitante/anônimo online: não mostra perfil de conta anterior */
@@ -2146,6 +2235,7 @@ function sincronizarPerfilConta(){
   S.avatarSel=null;S.fotoSel=null;S.fotoUltima=null;S.rascunhoPerfil=null;
 }
 function salvarPerfilLocal(dados,uidConta){
+  dados.nivel=nivelDoPerfil(dados);
   S.perfil=dados;S.rascunhoPerfil=null;
   const uid=uidConta||(FB.uid&&!FB.anonimo?FB.uid:null);
   LS.gravar(chavePerfil(uid),dados);
@@ -2277,12 +2367,21 @@ function telaAnunciar(){
   }
   const editando=S.editandoId?anuncioPorId(S.editandoId):null;
   const a=editando||{};
+  const ativosAgora=editando||ehContaAdmin()?0:meusAtivosCarregados();
+  const limiteAtingido=!editando&&!ehContaAdmin()
+    &&ativosAgora>=LIMITE_ANUNCIOS_MORADOR;
   S.fotosForm=editando?[...(a.fotos||[])]:S.fotosForm;
   S.estadoForm=a.estado||S.estadoForm||"usado";
   return '<div class="cabecalho-tela"><h2>'+(editando?"✏️ Editar anúncio":"➕ Anunciar produto")+'</h2></div>'
   +'<p class="texto-tela">'+(editando
       ?"Ao salvar, o anúncio volta para aprovação antes de aparecer de novo."
-      :"Anúncio grátis! Ele passa por aprovação e depois aparece para todo mundo por 30 dias.")+'</p>'
+      :"Anúncio grátis! Ele passa por aprovação e depois aparece para todo mundo por 30 dias."
+        +(ehContaAdmin()?"":" Limite de "+LIMITE_ANUNCIOS_MORADOR+" anúncios ativos por conta."))+'</p>'
+  +(limiteAtingido
+    ?'<p class="texto-tela" role="alert">⚠️ '+textoLimiteAnuncios(ativosAgora)
+      +'</p><div class="acoes" style="margin:0 0 12px">'
+      +'<button class="btn primario" type="button" data-acao="ir" data-tela="config">Ver meus anúncios</button></div>'
+    :"")
   +'<form class="formulario" id="form-anuncio">'
   +'<div class="campo"><label for="an-titulo">Nome do produto</label>'
   +'<input id="an-titulo" type="text" maxlength="80" placeholder="Ex.: Sofá 3 lugares bem conservado" value="'+esc(a.titulo||"")+'" required></div>'
@@ -2372,13 +2471,26 @@ function ligarFormAnuncio(){
       return mostrar("Este usuário está bloqueado pela moderação.");
     const btn=$("#btn-publicar");btn.disabled=true;btn.textContent="Enviando...";
     const antigo=S.editandoId?anuncioPorId(S.editandoId):null;
+    if(!antigo){
+      try{
+        const limite=await conferirLimiteAnuncios();
+        if(!limite.liberado){
+          btn.disabled=false;btn.textContent="Publicar anúncio grátis";
+          return mostrar(textoLimiteAnuncios(limite.total));
+        }
+      }catch(e){
+        btn.disabled=false;btn.textContent="Publicar anúncio grátis";
+        return mostrar("Não deu para conferir seus anúncios agora. Confira a internet e tente de novo.");
+      }
+    }
     const anuncio={
       id:antigo?antigo.id:novoId(),_novo:!antigo,_fotosAlteradas:true,
       titulo,preco,categoria:$("#an-cat").value,estado:S.estadoForm,
       descricao:desc.value.trim().slice(0,400),
       fotos:[...S.fotosForm],telefone:"",
       bairro:$("#an-bairro").value.trim()||"Penaforte-CE",
-      vendedor:S.perfil.nome,vendedorAvatar:(S.perfil.avatar||0),vendedorFoto:(S.perfil.foto||null),ownerId:antigo?antigo.ownerId:(FB.uid||deviceId),
+      vendedor:S.perfil.nome,vendedorAvatar:(S.perfil.avatar||0),vendedorFoto:(S.perfil.foto||null),
+      vendedorNivel:meuNivel(),ownerId:antigo?antigo.ownerId:(FB.uid||deviceId),
       status:"pendente",
       criadoEm:antigo?antigo.criadoEm:Date.now(),
       expiraEm:Date.now()+VALIDADE_DIAS*DIA,
@@ -2417,7 +2529,7 @@ function telaMensagens(){
       const msgs=c.mensagens||[],ultima=msgs[msgs.length-1],nl=naoLidasConversa(c);
       return '<div class="item"><h3>'+esc(c.titulo)
         +(nl?' <span class="selo-naolidas">'+nl+'</span>':"")+'</h3>'
-        +'<p>'+avatarHTML(c.outroAvatar,22)+' '+esc(c.outroNome||"Vendedor")+' &bull; ⏳ '+diasConversa(c)
+        +'<p>'+avatarComNivelHTML(c.outroAvatar,22,c.outroNivel)+' '+esc(c.outroNome||"Vendedor")+' &bull; ⏳ '+diasConversa(c)
         +(c.exemplo?' &bull; exemplo':"")
         +'<br>'+(ultima?esc((ultima.autorId===meuIdChat()?"Você: ":"")+ultima.texto.slice(0,90))
                         :"Nenhuma mensagem ainda")+'</p>'
@@ -2479,7 +2591,7 @@ function telaConfig(){
   +'<button class="interruptor'+(document.body.classList.contains("noturno")?" ligado":"")+'" data-acao="alternar-noturno" aria-label="Alternar modo noturno" aria-pressed="'+document.body.classList.contains("noturno")+'"></button></div></div>'
   +'<div class="item">'
   +((perfilValido()&&(logadoConta()||!online()))
-    ?'<div class="perfil-topo">'+avatarHTML(p.foto||p.avatar||0,56)
+    ?'<div class="perfil-topo">'+avatarComNivelHTML(p.foto||p.avatar||0,56,nivelDoPerfil(p))
       +'<div><h3>Meu perfil</h3><p style="margin:0"><strong>'+esc(p.nome)+'</strong><br>'
       +[p.rua,p.bairro,p.cidade||"Penaforte-CE"].filter(Boolean).map(esc).join(" &bull; ")
       +(logadoConta()&&FB.email?'<br>Conta: '+esc(FB.email):"")
@@ -3464,38 +3576,11 @@ function jogoFlappy(cv){
 
 
 /* ---------------- apoio ao projeto (Pix voluntario) ----------------
-   Aviso flutuante uma unica vez por abertura real do aplicativo:
-   o controle e so uma variavel em memoria desta pagina (nada fica
-   gravado). Navegar, abrir o Pergunta Ai, fechar no X ou tocar em
-   apoiar encerra o aviso nesta abertura; voltar de segundo plano
-   nao mostra de novo. Fechar e reabrir o app mostra outra vez.
-   So aparece na tela inicial e depois do aceite dos Termos. */
+   Banner no carrossel da tela inicial; tocar abre a janela com o
+   QR Code Pix sem valor fixo e os botoes de copiar. Nome, cidade
+   e chave nao aparecem na tela (ficam so dentro do codigo Pix). */
 const APOIO_PIX={chave:"0c864b07-3670-4476-8a2e-188a2572a9cc",
   nome:"LUCINEUDO SANTOS SILVA",cidade:"PENAFORTE"};
-let apoioEstado="aguardando"; /* aguardando|agendado|visivel|encerrado */
-let apoioTimer=null;
-function sincronizarApoioNaTela(){
-  const c=$("#apoio-aviso");if(!c)return;
-  if(apoioEstado==="visivel"&&S.tela!=="inicio")encerrarApoio();
-  c.hidden=!(apoioEstado==="visivel"&&S.tela==="inicio"
-    &&!document.body.classList.contains("termos-pendentes"));
-}
-function encerrarApoio(){
-  apoioEstado="encerrado";
-  if(apoioTimer){clearTimeout(apoioTimer);apoioTimer=null;}
-  const c=$("#apoio-aviso");if(c)c.hidden=true;
-}
-function agendarApoio(){
-  if(apoioEstado!=="aguardando")return;
-  if(document.body.classList.contains("termos-pendentes"))return;
-  apoioEstado="agendado";
-  apoioTimer=setTimeout(()=>{
-    apoioTimer=null;
-    if(S.tela!=="inicio"||document.body.classList.contains("termos-pendentes")){
-      apoioEstado="encerrado";return;}
-    apoioEstado="visivel";sincronizarApoioNaTela();
-  },700);
-}
 /* Pix copia e cola (BR Code/EMV) sem valor fixo, gerado no app */
 function campoPix(id,valor){return id+String(valor.length).padStart(2,"0")+valor;}
 function crc16Pix(texto){
@@ -3690,7 +3775,6 @@ async function copiarTextoApoio(texto,botao,rotuloCopiado){
   return ok;
 }
 function abrirApoio(){
-  encerrarApoio();
   abrirModal('<button class="fechar" data-acao="fechar-modal" aria-label="Fechar">✕</button>'
     +'<div class="modal-simples apoio-modal">'
     +'<div class="apoio-coracao" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
@@ -3744,7 +3828,6 @@ function render(){
   if(S.tela==="jogo")iniciarJogo(S.jogoNome||"tetris");
   const btnPapo=$("#papo-btn");
   if(btnPapo)btnPapo.style.display=S.tela==="inicio"?"flex":"none";
-  sincronizarApoioNaTela();
   atualizarBolinhaPapo();
   atualizarSelos();
 }
@@ -3788,8 +3871,7 @@ document.addEventListener("click",async ev=>{
     case "abrir-gaveta":$("#gaveta-fundo").classList.add("aberta");break;
     case "fechar-gaveta":$("#gaveta-fundo").classList.remove("aberta");break;
     case "fechar-modal":fecharModal();break;
-    case "abrir-papo":encerrarApoio();abrirPapo();break;
-    case "apoio-fechar":encerrarApoio();break;
+    case "abrir-papo":abrirPapo();break;
     case "apoio-abrir":abrirApoio();break;
     case "apoio-copiar-chave":await copiarTextoApoio(APOIO_PIX.chave,el,"✅ Chave copiada!");break;
     case "apoio-copiar-codigo":await copiarTextoApoio(payloadPixApoio(),el,"✅ Código copiado!");break;
@@ -3838,7 +3920,7 @@ document.addEventListener("click",async ev=>{
     case "abrir-privacidade":abrirTexto(TEXTO_PRIVACIDADE);break;
     case "aceitar-termos":
       if(!$("#gate-termos")||!$("#gate-termos").checked){toast("Marque a caixinha dos Termos para entrar.");break;}
-      LS.gravar("termos",true);$("#termos-gate").classList.remove("aberto");document.body.classList.remove("termos-pendentes");toast("Bem-vindo ao Penaforte Compra e Venda!");agendarApoio();break;
+      LS.gravar("termos",true);$("#termos-gate").classList.remove("aberto");document.body.classList.remove("termos-pendentes");toast("Bem-vindo ao Penaforte Compra e Venda!");break;
     case "categoria":
       S.categoria=el.dataset.cat;S.limiteLocal=PAGINA_ANUNCIOS;
       if(online())buscarPaginaVitrine(true);else render();
@@ -3892,10 +3974,18 @@ document.addEventListener("click",async ev=>{
       window.scrollTo({top:0});break;}
     case "cancelar-edicao":S.editandoId=null;S.fotosForm=[];ir("config");break;
     case "marcar-vendido":mudarStatus(id,"vendido","Parabéns pela venda! 🤝");break;
-    case "reativar":mudarStatus(id,"pendente","Anúncio reativado e enviado para aprovação.");break;
+    case "reativar":{
+      try{
+        const limite=await conferirLimiteAnuncios(id);
+        if(!limite.liberado){toast(textoLimiteAnuncios(limite.total));break;}
+      }catch(e){toast("Não deu para conferir seus anúncios agora. Confira a internet e tente de novo.");break;}
+      mudarStatus(id,"pendente","Anúncio reativado e enviado para aprovação.");
+      break;}
     case "renovar":{
       const a=anuncioPorId(id);if(!a)break;
       try{
+        const limite=await conferirLimiteAnuncios(id);
+        if(!limite.liberado){toast(textoLimiteAnuncios(limite.total));break;}
         if(online()&&!a.exemplo)
           await FB.db.collection("anuncios").doc(a.id)
             .update({expiraEm:Date.now()+VALIDADE_DIAS*DIA});
@@ -4029,7 +4119,6 @@ if(!LS.ler("termos",false)){document.body.classList.add("termos-pendentes");$("#
 migrarConversas();
 ligarFormPapo();
 render();
-agendarApoio();
 
 /* ---------- atualizacao do APK (igual a NostalTV) ----------
    Dentro do aplicativo, a ponte window.PcvAndroid expoe
