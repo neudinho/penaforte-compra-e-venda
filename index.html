@@ -696,7 +696,6 @@ async function ligarFirebase(){
     escutarAnuncios();
     escutarConversas();
     if(FB.adminOnline)escutarDenuncias();
-    toast("Online: anúncios sincronizados.");
   }catch(e){
     FB.erro=e;S.anunciosRemotos=null;
     console.warn("Firebase não ligou, seguindo em modo local.",e);
