@@ -565,6 +565,11 @@ const DIA=86400000, VALIDADE_DIAS=30;
    do codigo (destaquePermanenteAfiliado) e quem manda: afiliado
    em destaque nao vence, fica ate o admin tirar ou excluir. */
 const DESTAQUE_PERMANENTE_ATE=Date.UTC(9999,11,31,23,59,59);
+/* Carrossel: ate 10 anuncios em destaque (+ slide Anuncie Gratis).
+   A consulta busca 15 de cada fonte para sobrar margem ao filtrar
+   vencidos/futuros, sem ler documento a toa no plano gratis. */
+const CARROSSEL_MAX_DESTAQUES=10;
+const CARROSSEL_BUSCA_DESTAQUES=15;
 const CATEGORIAS=[
   {nome:"Todos",cor:"#1d7fe0",icone:'<circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.5a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.2L21.5 7H6"/>'},
   {nome:"Veículos",cor:"#16a34a",icone:'<path d="M4 16l1.7-6A2 2 0 0 1 7.6 8.5h8.8A2 2 0 0 1 18.3 10L20 16M3 16h18v4h-2.5M3 20h2.5"/><circle cx="7" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/>'},
@@ -912,9 +917,9 @@ function escutarAnuncios(){
       juntar(lista,"destaques-"+fonte);
     },e=>console.warn(e)));
   escutarDestaques("vigentes",col.where("status","==","aprovado")
-    .where("destaqueAte",">=",Date.now()).limit(50));
+    .where("destaqueAte",">=",Date.now()).limit(CARROSSEL_BUSCA_DESTAQUES));
   escutarDestaques("afiliadosAntigos",col.where("status","==","aprovado")
-    .where("destaqueAte","<",Date.now()).limit(50));
+    .where("destaqueAte","<",Date.now()).limit(CARROSSEL_BUSCA_DESTAQUES));
   if(FB.adminOnline){
     /* painel: ve todos, inclusive pendentes */
     pararEscutas.push(col.onSnapshot(s=>juntar(s.docs.map(docParaAnuncio),"admin"),
@@ -1147,7 +1152,7 @@ function anunciosDestaque(){
 }
 function slidesCarrossel(){
   const slides=[{tipo:"anuncie"}];
-  const dest=anunciosDestaque().slice(0,4);
+  const dest=anunciosDestaque().slice(0,CARROSSEL_MAX_DESTAQUES);
   dest.forEach(a=>slides.push({tipo:"anuncio",a}));
   return slides;
 }
