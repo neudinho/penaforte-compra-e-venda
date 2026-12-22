@@ -24,8 +24,13 @@ window.FIREBASE_CONFIG = {
   appId: "1:181007431059:web:90fa1e9f87038045c5e466"
 };
 
-// UID da conta Google do administrador (só o Neudinho).
-// Como descobrir: README.md, passo 6. Enquanto estiver
-// "COLE_AQUI", ninguém entra como administrador online —
-// o painel continua funcionando com PIN no modo local.
-window.PCV_ADMIN_UID = "MlBkU5p6VmPkgAWKOrNL6ZO0Ne43";
+// UIDs das contas do administrador (só o Neudinho): ele tem
+// duas contas com o mesmo Gmail — Google e e-mail/senha — e
+// cada uma tem um UID próprio. As duas entram no painel.
+// Como descobrir: README.md, passo 6.
+window.PCV_ADMIN_UIDS = [
+  "MlBkU5p6VmPkgAWKOrNL6ZO0Ne43",
+  "uOiWk2W9jJdkn5nZOssQj0ZsUWE2"
+];
+// Compatibilidade com código antigo que lê um UID só:
+window.PCV_ADMIN_UID = window.PCV_ADMIN_UIDS[0];

@@ -769,7 +769,7 @@ async function ligarFirebase(){
           const mudou=uidAnterior!==null&&uidAnterior!==u.uid;
           uidAnterior=u.uid;
           FB.uid=u.uid;FB.email=u.email||null;FB.anonimo=!!u.isAnonymous;
-          FB.adminOnline=!!(window.PCV_ADMIN_UID&&FB.uid===window.PCV_ADMIN_UID);
+          FB.adminOnline=!!(FB.uid&&((window.PCV_ADMIN_UIDS||[]).includes(FB.uid)||FB.uid===window.PCV_ADMIN_UID));
           if(primeiro){primeiro=false;sincronizarPerfilConta();ok();return;}
           if(mudou)sincronizarPerfilConta();
           if(online()){
@@ -2609,7 +2609,7 @@ async function adminEmail(){
     FB.uid=usuario.uid;
     FB.email=usuario.email||email;
     FB.anonimo=false;
-    FB.adminOnline=!!(window.PCV_ADMIN_UID&&FB.uid===window.PCV_ADMIN_UID);
+    FB.adminOnline=!!(FB.uid&&((window.PCV_ADMIN_UIDS||[]).includes(FB.uid)||FB.uid===window.PCV_ADMIN_UID));
     if(FB.adminOnline){
       toast("Bem-vindo, administrador!");
       render();
@@ -2638,7 +2638,7 @@ async function adminGoogle(){
       throw e1;
     }
     FB.uid=FB.auth.currentUser.uid;
-    FB.adminOnline=!!(window.PCV_ADMIN_UID&&FB.uid===window.PCV_ADMIN_UID);
+    FB.adminOnline=!!(FB.uid&&((window.PCV_ADMIN_UIDS||[]).includes(FB.uid)||FB.uid===window.PCV_ADMIN_UID));
     if(FB.adminOnline){escutarAnuncios();escutarDenuncias();toast("Bem-vindo, administrador!");}
     else toast("Essa conta Google não é a do administrador cadastrado.");
     render();
