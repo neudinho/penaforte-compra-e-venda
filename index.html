@@ -410,6 +410,8 @@ body.termos-pendentes #papo-btn,body.termos-pendentes #papo-fundo{display:none!i
 .papo-topo h2{margin:0;font-size:18px}
 .papo-topo p{margin:2px 0 0;font-size:12px;opacity:.95}
 .papo-topo .fechar{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:17px;flex:none}
+.papo-aviso{margin:0;padding:9px 14px;background:#fff4e0;color:#8a5a00;font-size:12.5px;font-weight:700;line-height:1.4;border-bottom:1px solid var(--borda)}
+body.noturno .papo-aviso{background:#3a2d10;color:#ffd98a}
 .papo-lista{flex:1;overflow-y:auto;margin:0;padding:12px 10px;display:flex;flex-direction:column;gap:8px}
 .papo-lista .bolha{max-width:86%}
 .papo-quem{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;margin-bottom:3px}
@@ -495,13 +497,14 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
       <p>Conversa da comunidade — apaga à meia-noite</p></div>
       <button class="fechar" data-acao="fechar-papo" aria-label="Fechar o Papo">✕</button>
     </div>
+    <p class="papo-aviso">⚠️ Papo de Penaforte: conversa com respeito! Xingamento ou qualquer tipo de ofensa será banido.</p>
     <div class="papo-lista" id="papo-lista"></div>
     <div class="papo-enviar">
       <form id="form-papo">
         <input id="papo-texto" type="text" maxlength="120" placeholder="Pergunte ou responda rapidinho..." autocomplete="off">
         <button type="submit" id="papo-enviar-btn">Enviar</button>
       </form>
-      <p class="papo-dica" id="papo-dica">Até 120 caracteres, sem links. Uma mensagem a cada 15 segundos.</p>
+      <p class="papo-dica" id="papo-dica">Até 120 caracteres, sem links. Uma mensagem a cada 60 segundos.</p>
     </div>
   </div>
 </div>
@@ -1243,7 +1246,7 @@ function telaInicio(){
    A escuta em tempo real so existe com o pop-up aberto.
    A meia-noite vira o dia: as mensagens de ontem somem da
    tela e sao apagadas na limpeza ao abrir. */
-const PAPO_ESPERA=15000;
+const PAPO_ESPERA=60000;
 function diaPapo(quando){
   const d=quando?new Date(quando):new Date();
   return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
