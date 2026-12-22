@@ -560,6 +560,11 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
    ============================================================ */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const DIA=86400000, VALIDADE_DIAS=30;
+/* Destaque permanente de afiliado: gravado com fim bem distante
+   para a consulta atual de destaques encontrar o anuncio. A regra
+   do codigo (destaquePermanenteAfiliado) e quem manda: afiliado
+   em destaque nao vence, fica ate o admin tirar ou excluir. */
+const DESTAQUE_PERMANENTE_ATE=Date.UTC(9999,11,31,23,59,59);
 const CATEGORIAS=[
   {nome:"Todos",cor:"#1d7fe0",icone:'<circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.5a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.2L21.5 7H6"/>'},
   {nome:"Veículos",cor:"#16a34a",icone:'<path d="M4 16l1.7-6A2 2 0 0 1 7.6 8.5h8.8A2 2 0 0 1 18.3 10L20 16M3 16h18v4h-2.5M3 20h2.5"/><circle cx="7" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/>'},
@@ -624,7 +629,7 @@ const S={
   avisoPerfil:"", retornoAposPerfil:null,
   /* otimizacao: vitrine paginada de 20 em 20 */
   consulta:{ids:[],cursor:null,temMais:false,carregando:false,carregada:false,erro:null},
-  destaqueIds:[], limiteLocal:20, favBuscados:{}, detalheId:null,
+  destaqueIds:[], destaqueIdsPorFonte:{}, limiteLocal:20, favBuscados:{}, detalheId:null,
   /* Papo de Penaforte: escuta so com o pop-up aberto */
   papo:{aberto:false,msgs:[],parar:null,timer:null,dia:null,limpouDia:null,carregando:false,nova:false,conferiuBolinha:false,excluirId:null,idsConhecidos:null}
 };
@@ -655,9 +660,19 @@ function meuAnuncio(a){return a&&!a.exemplo&&(a.ownerId===deviceId||(FB.uid&&a.o
 function estaBloqueado(a){
   return S.bloqueados.some(b=>b.chave===a.ownerId||(a.telefone&&b.chave===soDigitos(a.telefone)));
 }
-function expirado(a){return a.expiraEm&&Date.now()>a.expiraEm;}
+/* Afiliado marcado em destaque (com data de inicio e/ou fim,
+   inclusive os antigos de 7 dias ja vencidos) e permanente:
+   nao vence o destaque nem o anuncio, ate tirar o destaque
+   ou excluir. Anuncio comum continua vencendo pelas datas. */
+function destaquePermanenteAfiliado(a){
+  return !!(a&&linkAfiliado(a)&&(a.destaqueDe||a.destaqueAte));
+}
+function expirado(a){
+  return !destaquePermanenteAfiliado(a)&&a.expiraEm&&Date.now()>a.expiraEm;
+}
 function destaqueAtivo(a){
   const t=Date.now();
+  if(destaquePermanenteAfiliado(a))return !a.destaqueDe||t>=a.destaqueDe;
   return a.destaqueAte&&t<=a.destaqueAte&&(!a.destaqueDe||t>=a.destaqueDe);
 }
 function publicos(){
@@ -713,6 +728,7 @@ function precoFmt(a){
 }
 function dataFmt(ts){return ts?new Date(ts).toLocaleDateString("pt-BR"):"—";}
 function diasRestantes(a){
+  if(destaquePermanenteAfiliado(a))return "permanente até excluir";
   if(!a.expiraEm)return "";
   const d=Math.ceil((a.expiraEm-Date.now())/DIA);
   return d<0?"expirado":d===0?"vence hoje":d===1?"vence amanhã":"vence em "+d+" dias";
@@ -880,15 +896,25 @@ function escutarAnuncios(){
   pararEscutas.forEach(f=>{try{f();}catch(e){}});pararEscutas=[];
   const col=FB.db.collection("anuncios");
   const juntar=(lista,origem)=>{juntarAnuncios(lista,origem,true);render();};
-  /* destaques/carrossel: consulta propria */
-  pararEscutas.push(col.where("status","==","aprovado")
-    .where("destaqueAte",">=",Date.now()).limit(20)
-    .onSnapshot(s=>{
+  /* destaques/carrossel: consultas proprias. A primeira pega
+     destaque comum vigente e afiliado permanente novo (fim bem
+     distante). A segunda pega afiliado antigo em destaque com
+     data ja vencida, que pela regra nova continua permanente
+     sem precisar reeditar; comum vencido e filtrado fora. */
+  S.destaqueIdsPorFonte={vigentes:[],afiliadosAntigos:[]};
+  S.destaqueIds=[];
+  const escutarDestaques=(fonte,consulta)=>
+    pararEscutas.push(consulta.onSnapshot(s=>{
       const lista=s.docs.map(docParaAnuncio).filter(destaqueAtivo)
         .sort((x,y)=>(y.criadoEm||0)-(x.criadoEm||0));
-      S.destaqueIds=lista.map(a=>a.id);
-      juntar(lista,"destaques");
+      S.destaqueIdsPorFonte[fonte]=lista.map(a=>a.id);
+      S.destaqueIds=[...new Set(Object.values(S.destaqueIdsPorFonte).flat())];
+      juntar(lista,"destaques-"+fonte);
     },e=>console.warn(e)));
+  escutarDestaques("vigentes",col.where("status","==","aprovado")
+    .where("destaqueAte",">=",Date.now()).limit(50));
+  escutarDestaques("afiliadosAntigos",col.where("status","==","aprovado")
+    .where("destaqueAte","<",Date.now()).limit(50));
   if(FB.adminOnline){
     /* painel: ve todos, inclusive pendentes */
     pararEscutas.push(col.onSnapshot(s=>juntar(s.docs.map(docParaAnuncio),"admin"),
@@ -1074,6 +1100,9 @@ async function excluirAnuncio(id){
   S.favoritos=S.favoritos.filter(f=>f!==id);salvarFavoritos();
   S.consulta.ids=S.consulta.ids.filter(x=>x!==id);
   S.destaqueIds=S.destaqueIds.filter(x=>x!==id);
+  Object.keys(S.destaqueIdsPorFonte||{}).forEach(f=>
+    S.destaqueIdsPorFonte[f]=S.destaqueIdsPorFonte[f].filter(x=>x!==id));
+  if(S.anunciosRemotos)S.anunciosRemotos=S.anunciosRemotos.filter(a=>a.id!==id);
 }
 async function gravarDenuncia(d){
   if(online()){await FB.db.collection("denuncias").add({...d,denunciante:FB.uid});}
@@ -1106,11 +1135,15 @@ function cardHTML(a,pequeno){
     +'<div class="local">📍 '+esc(a.bairro||"Penaforte-CE")+'</div></div></div>';
 }
 function anunciosDestaque(){
-  if(online()&&S.destaqueIds.length)
-    return S.destaqueIds.map(anuncioPorId)
-      .filter(a=>a&&a.status==="aprovado"&&destaqueAtivo(a)&&!expirado(a)&&!estaBloqueado(a));
-  return publicos().filter(destaqueAtivo)
-    .sort((x,y)=>(y.criadoEm||0)-(x.criadoEm||0));
+  const mapa=new Map();
+  const juntar=a=>{
+    if(a&&a.status==="aprovado"&&destaqueAtivo(a)&&!expirado(a)&&!estaBloqueado(a))
+      mapa.set(a.id,a);
+  };
+  if(online())S.destaqueIds.map(anuncioPorId).forEach(juntar);
+  /* tambem os ja carregados na vitrine (ex.: afiliado antigo) */
+  publicos().filter(destaqueAtivo).forEach(juntar);
+  return [...mapa.values()].sort((x,y)=>(y.criadoEm||0)-(x.criadoEm||0));
 }
 function slidesCarrossel(){
   const slides=[{tipo:"anuncie"}];
@@ -2512,7 +2545,7 @@ function itemAdminAnuncio(a){
   return '<div class="item">'
   +(foto?'<img src="'+foto+'" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">':"")
   +'<h3>'+esc(a.titulo)+' &bull; '+precoFmt(a)+'</h3>'
-  +'<p>'+statusChip(a)+(destaqueAtivo(a)?' <span class="chip pendente">⭐ Destaque até '+dataFmt(a.destaqueAte)+'</span>':"")
+  +'<p>'+statusChip(a)+(destaqueAtivo(a)?' <span class="chip pendente">⭐ '+(destaquePermanenteAfiliado(a)?"Destaque permanente até excluir":"Destaque até "+dataFmt(a.destaqueAte))+'</span>':"")
   +'<br>👤 '+esc(a.vendedor||"")
   +'<br>📍 '+esc(a.bairro||"")+' &bull; '+esc(a.categoria)+' &bull; '+(a.estado==="novo"?"Novo":"Usado")
   +'<br>'+esc((a.descricao||"").slice(0,180))+'</p>'
@@ -2556,10 +2589,11 @@ function abrirEdicaoAdmin(id){
   +["pendente","aprovado","rejeitado","vendido"].map(s=>'<option value="'+s+'" '+(a.status===s?"selected":"")+'>'+s+'</option>').join("")
   +'</select></div>'
   +'<div class="campo"><label>⭐ Destaque de</label><input id="ae-de" type="date" value="'+paraData(a.destaqueDe)+'"></div>'
-  +'<div class="campo"><label>⭐ Destaque até</label><input id="ae-ate" type="date" value="'+paraData(a.destaqueAte)+'">'
-  +'<small>Liberação manual e grátis por enquanto. Deixe vazio para tirar o destaque.</small></div>'
+  +'<div class="campo"><label>⭐ Destaque até</label><input id="ae-ate" type="date" value="'+(destaquePermanenteAfiliado(a)?"":paraData(a.destaqueAte))+'">'
+  +'<small>Anúncio comum: destaque vale pelas datas acima; deixe vazio para tirar. Afiliado: marque o permanente abaixo e não precisa de datas.</small></div>'
+  +'<label class="check"><input type="checkbox" id="ae-destaque-permanente" '+((a.destaqueDe||a.destaqueAte)?"checked":"")+'><span>⭐ Destaque permanente até excluir <strong>(só afiliado, com link abaixo)</strong></span></label>'
   +'<div class="campo"><label>🔗 Link de afiliado (opcional)</label><input id="ae-link" type="text" inputmode="url" placeholder="Ex.: https://shopee.com.br/..." value="'+esc(a.linkAfiliado||"")+'">'
-  +'<small>Com link, o anúncio vira produto de afiliado: selo 🛒 Afiliado e botão "Ver na loja" abrindo o link. Vazio = anúncio comum, com conversa.</small></div>'
+  +'<small>Com link, o anúncio vira produto de afiliado: selo 🛒 Afiliado e botão "Ver na loja" abrindo o link. Com o permanente marcado, fica em destaque até você desmarcar ou excluir, sem vencer em 7 dias. Vazio = anúncio comum, com conversa e destaque pelas datas.</small></div>'
   +'<button class="btn primario grande" type="submit">Salvar</button>'
   +'<div class="acoes"><button class="btn" type="button" data-acao="fechar-modal">Cancelar</button></div>'
   +'</form></div>');
@@ -2568,12 +2602,20 @@ function abrirEdicaoAdmin(id){
     const de=$("#ae-de").value,ate=$("#ae-ate").value;
     const link=$("#ae-link").value.trim();
     if(link&&!/^https?:\/\//i.test(link)){toast("Link inválido: ele precisa começar com http:// ou https://");return;}
+    /* Afiliado com permanente marcado: sem data de fim, fica
+       ate desmarcar/excluir. Afiliado sem marcar: sem destaque.
+       Comum: destaque pelas datas, como antes. */
+    const permanente=!!link&&$("#ae-destaque-permanente").checked;
     const novo={...a,titulo:$("#ae-titulo").value.trim()||a.titulo,
       preco:$("#ae-preco").value===""?null:parseFloat($("#ae-preco").value),
       categoria:$("#ae-cat").value,descricao:$("#ae-desc").value.trim().slice(0,400),
       status:$("#ae-status").value,
-      destaqueDe:de?new Date(de+"T00:00:00").getTime():null,
-      destaqueAte:ate?new Date(ate+"T23:59:59").getTime():null,
+      destaqueDe:permanente
+        ?(de?new Date(de+"T00:00:00").getTime()
+          :(a.destaqueDe&&a.destaqueDe<=Date.now()?a.destaqueDe:Date.now()))
+        :(link?null:(de?new Date(de+"T00:00:00").getTime():null)),
+      destaqueAte:permanente?DESTAQUE_PERMANENTE_ATE
+        :(link?null:(ate?new Date(ate+"T23:59:59").getTime():null)),
       linkAfiliado:link||null};
     try{
       if(online()&&!a.exemplo){
@@ -2583,6 +2625,15 @@ function abrirEdicaoAdmin(id){
           destaqueDe:novo.destaqueDe,destaqueAte:novo.destaqueAte,
           linkAfiliado:novo.linkAfiliado});
       }else await gravarAnuncio(novo);
+      /* refletir na hora (ex.: tirar o destaque sai do carrossel
+         sem esperar a sincronizacao) */
+      if(S.anunciosRemotos)
+        S.anunciosRemotos=S.anunciosRemotos.map(x=>x.id===novo.id?{...x,...novo}:x);
+      if(!destaqueAtivo(novo)){
+        S.destaqueIds=S.destaqueIds.filter(x=>x!==novo.id);
+        Object.keys(S.destaqueIdsPorFonte||{}).forEach(f=>
+          S.destaqueIdsPorFonte[f]=S.destaqueIdsPorFonte[f].filter(x=>x!==novo.id));
+      }
       fecharModal();toast("Anúncio atualizado.");render();}
     catch(e){toast("Não deu para salvar agora: "+(e.code||e.message||"erro"));}
   });
