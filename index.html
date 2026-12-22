@@ -431,6 +431,32 @@ body.noturno .papo-enviar input{background:#0f1930}
 .papo-enviar button[disabled]{opacity:.5}
 .papo-dica{font-size:11.5px;color:var(--cinza);text-align:center;margin:6px 0 0}
 
+
+/* ---------- aviso flutuante de apoio ao projeto ---------- */
+.apoio-aviso{position:fixed;z-index:65;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));width:min(94vw,520px);display:flex;gap:12px;align-items:flex-start;background:#fff;color:var(--texto);border:1px solid var(--borda);border-radius:20px;padding:14px 42px 14px 14px;box-shadow:0 16px 40px rgba(15,23,42,.28);animation:apoio-sobe .3s ease}
+.apoio-aviso[hidden]{display:none}
+body.termos-pendentes .apoio-aviso{display:none!important}
+@keyframes apoio-sobe{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.apoio-coracao{flex:none;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#f43f5e,#be123c);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(190,18,60,.35)}
+.apoio-texto{min-width:0}
+.apoio-texto strong{display:block;font-size:16.5px;line-height:1.2}
+.apoio-texto p{margin:4px 0 10px;font-size:13.5px;line-height:1.45;color:var(--cinza)}
+.apoio-btn{border:0;border-radius:999px;padding:11px 18px;background:linear-gradient(135deg,#16a34a,#0a7a3d);color:#fff;font-weight:900;font-size:13.5px;letter-spacing:.03em;box-shadow:0 6px 16px rgba(10,122,61,.35)}
+.apoio-btn:active{transform:scale(.97)}
+.apoio-fechar{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:#eef2f7;color:#475569;font-size:15px;font-weight:900;line-height:1}
+.apoio-fechar:active{transform:scale(.94)}
+body.noturno .apoio-aviso{background:#151f33;border-color:#24334d}
+body.noturno .apoio-fechar{background:#1e2c47;color:#cbd5e1}
+.apoio-modal{text-align:center}
+.apoio-modal .apoio-coracao{margin:0 auto 10px}
+.apoio-qr{margin:14px auto 6px}
+.apoio-qr svg{display:block;margin:0 auto;width:min(70vw,240px);height:auto;background:#fff;border:1px solid var(--borda);border-radius:18px}
+.apoio-nome{margin:8px 0 2px}
+.apoio-chave{margin:12px 0;background:#eef2f7;border:1.5px dashed #94a3b8;border-radius:14px;padding:12px;font-size:14px;font-weight:800;word-break:break-all;user-select:all;-webkit-user-select:all}
+body.noturno .apoio-chave{background:#0f1930;border-color:#475569}
+.apoio-passos{text-align:left;margin:14px 0 6px;padding-left:22px}
+.apoio-voluntario{font-weight:700}
+
 /* ---------- faixa de atualizacao do APK ---------- */
 .apk-aviso{position:fixed;z-index:100000;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(94vw,520px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,#1e3a8a,#0b2547);border:3px solid var(--amarelo);color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.45)}
 .apk-aviso[hidden]{display:none}
@@ -514,6 +540,16 @@ if(localStorage.getItem("pcv_termos")!=="true")document.body.classList.add("term
       <p class="papo-dica" id="papo-dica">Até 120 caracteres, sem links. Uma mensagem a cada 60 segundos. Apaga à meia-noite. Toque na sua mensagem para excluir.</p>
     </div>
   </div>
+</div>
+
+<div id="apoio-aviso" class="apoio-aviso" role="dialog" aria-label="Ajude a manter o projeto" hidden>
+  <div class="apoio-coracao" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+  <div class="apoio-texto">
+    <strong>Ajude a manter o projeto!</strong>
+    <p>Ajude a manter o aplicativo no ar, melhorar os recursos e trazer novidades.</p>
+    <button class="apoio-btn" data-acao="apoio-abrir">APOIAR O PROJETO</button>
+  </div>
+  <button class="apoio-fechar" data-acao="apoio-fechar" aria-label="Fechar aviso de apoio">✕</button>
 </div>
 
 <div id="toast" role="status"></div>
@@ -3426,6 +3462,255 @@ function jogoFlappy(cv){
   };
 }
 
+
+/* ---------------- apoio ao projeto (Pix voluntario) ----------------
+   Aviso flutuante uma unica vez por abertura real do aplicativo:
+   o controle e so uma variavel em memoria desta pagina (nada fica
+   gravado). Navegar, abrir o Pergunta Ai, fechar no X ou tocar em
+   apoiar encerra o aviso nesta abertura; voltar de segundo plano
+   nao mostra de novo. Fechar e reabrir o app mostra outra vez.
+   So aparece na tela inicial e depois do aceite dos Termos. */
+const APOIO_PIX={chave:"0c864b07-3670-4476-8a2e-188a2572a9cc",
+  nome:"LUCINEUDO SANTOS SILVA",cidade:"PENAFORTE"};
+let apoioEstado="aguardando"; /* aguardando|agendado|visivel|encerrado */
+let apoioTimer=null;
+function sincronizarApoioNaTela(){
+  const c=$("#apoio-aviso");if(!c)return;
+  if(apoioEstado==="visivel"&&S.tela!=="inicio")encerrarApoio();
+  c.hidden=!(apoioEstado==="visivel"&&S.tela==="inicio"
+    &&!document.body.classList.contains("termos-pendentes"));
+}
+function encerrarApoio(){
+  apoioEstado="encerrado";
+  if(apoioTimer){clearTimeout(apoioTimer);apoioTimer=null;}
+  const c=$("#apoio-aviso");if(c)c.hidden=true;
+}
+function agendarApoio(){
+  if(apoioEstado!=="aguardando")return;
+  if(document.body.classList.contains("termos-pendentes"))return;
+  apoioEstado="agendado";
+  apoioTimer=setTimeout(()=>{
+    apoioTimer=null;
+    if(S.tela!=="inicio"||document.body.classList.contains("termos-pendentes")){
+      apoioEstado="encerrado";return;}
+    apoioEstado="visivel";sincronizarApoioNaTela();
+  },700);
+}
+/* Pix copia e cola (BR Code/EMV) sem valor fixo, gerado no app */
+function campoPix(id,valor){return id+String(valor.length).padStart(2,"0")+valor;}
+function crc16Pix(texto){
+  let crc=0xFFFF;
+  for(let i=0;i<texto.length;i++){
+    crc^=texto.charCodeAt(i)<<8;
+    for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);
+    crc&=0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4,"0");
+}
+function payloadPixApoio(){
+  const conta=campoPix("00","br.gov.bcb.pix")+campoPix("01",APOIO_PIX.chave);
+  const semCrc=campoPix("00","01")+campoPix("26",conta)
+    +campoPix("52","0000")+campoPix("53","986")+campoPix("58","BR")
+    +campoPix("59",APOIO_PIX.nome.slice(0,25))
+    +campoPix("60",APOIO_PIX.cidade.slice(0,15))
+    +campoPix("62",campoPix("05","***"))+"6304";
+  return semCrc+crc16Pix(semCrc);
+}
+/* Gerador de QR Code local (modo byte, correcao M, versoes 1-10):
+   nenhum servico externo e usado para desenhar o QR do Pix. */
+const QR_M=[null,
+  {total:26,ec:10,grupos:[[1,16]],align:[],resto:0},
+  {total:44,ec:16,grupos:[[1,28]],align:[6,18],resto:7},
+  {total:70,ec:26,grupos:[[1,44]],align:[6,22],resto:7},
+  {total:100,ec:18,grupos:[[2,32]],align:[6,26],resto:7},
+  {total:134,ec:24,grupos:[[2,43]],align:[6,30],resto:7},
+  {total:172,ec:16,grupos:[[4,27]],align:[6,34],resto:7},
+  {total:196,ec:18,grupos:[[4,31]],align:[6,22,38],resto:0},
+  {total:242,ec:22,grupos:[[2,38],[2,39]],align:[6,24,42],resto:0},
+  {total:292,ec:22,grupos:[[3,36],[2,37]],align:[6,26,46],resto:0},
+  {total:346,ec:26,grupos:[[4,43],[1,44]],align:[6,28,50],resto:0}];
+const QR_VERSAO_BITS=[0,0,0,0,0,0,0,0x07C94,0x085BC,0x09A99,0x0A4D3];
+function qrGfMultiplicar(x,y){
+  let z=0;
+  for(let i=7;i>=0;i--){
+    z=(z<<1)^((z>>>7)*0x11D);
+    if(((y>>>i)&1)!==0)z^=x;
+  }
+  return z&0xFF;
+}
+function qrDivisorRs(grau){
+  const resultado=new Array(grau).fill(0);resultado[grau-1]=1;
+  let raiz=1;
+  for(let i=0;i<grau;i++){
+    for(let j=0;j<grau;j++){
+      resultado[j]=qrGfMultiplicar(resultado[j],raiz);
+      if(j+1<grau)resultado[j]^=resultado[j+1];
+    }
+    raiz=qrGfMultiplicar(raiz,0x02);
+  }
+  return resultado;
+}
+function qrRestoRs(dados,divisor){
+  const resultado=new Array(divisor.length).fill(0);
+  for(const b of dados){
+    const fator=b^resultado.shift();resultado.push(0);
+    divisor.forEach((coef,i)=>{resultado[i]^=qrGfMultiplicar(coef,fator);});
+  }
+  return resultado;
+}
+function qrCodewords(texto){
+  const bytes=[...texto].map(c=>c.charCodeAt(0)&0xFF);
+  let versao=0,dadosCw=0;
+  for(let v=1;v<=10;v++){
+    dadosCw=QR_M[v].grupos.reduce((s,g)=>s+g[0]*g[1],0);
+    if(4+(v<10?8:16)+bytes.length*8<=dadosCw*8){versao=v;break;}
+  }
+  if(!versao)throw new Error("texto grande demais para o QR");
+  const bits=[];
+  const por=(valor,n)=>{for(let i=n-1;i>=0;i--)bits.push((valor>>>i)&1);};
+  por(0x4,4);por(bytes.length,versao<10?8:16);
+  bytes.forEach(b=>por(b,8));
+  por(0,Math.min(4,dadosCw*8-bits.length));
+  while(bits.length%8)bits.push(0);
+  for(let pad=0xEC;bits.length<dadosCw*8;pad^=0xEC^0x11)por(pad,8);
+  const dados=[];
+  for(let i=0;i<bits.length;i+=8)
+    dados.push(bits.slice(i,i+8).reduce((s,b)=>(s<<1)|b,0));
+  const divisor=qrDivisorRs(QR_M[versao].ec);
+  const blocos=[];let pos=0;
+  for(const [qtd,tam] of QR_M[versao].grupos)
+    for(let i=0;i<qtd;i++){
+      const bloco=dados.slice(pos,pos+tam);pos+=tam;
+      blocos.push({dados:bloco,ec:qrRestoRs(bloco,divisor)});
+    }
+  const resultado=[];
+  const maior=Math.max(...blocos.map(b=>b.dados.length));
+  for(let i=0;i<maior;i++)for(const b of blocos)
+    if(i<b.dados.length)resultado.push(b.dados[i]);
+  for(let i=0;i<QR_M[versao].ec;i++)for(const b of blocos)resultado.push(b.ec[i]);
+  return {versao,codewords:resultado};
+}
+function qrMatriz(texto){
+  const {versao,codewords}=qrCodewords(texto);
+  const tam=versao*4+17;
+  const mod=Array.from({length:tam},()=>new Array(tam).fill(false));
+  const funcao=Array.from({length:tam},()=>new Array(tam).fill(false));
+  const por=(x,y,valor)=>{if(x>=0&&x<tam&&y>=0&&y<tam){mod[y][x]=!!valor;funcao[y][x]=true;}};
+  const bit=(valor,i)=>((valor>>>i)&1)!==0;
+  for(let i=0;i<tam;i++){por(6,i,i%2===0);por(i,6,i%2===0);}
+  const buscador=(cx,cy)=>{
+    for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+      const dist=Math.max(Math.abs(dx),Math.abs(dy));
+      por(cx+dx,cy+dy,dist!==2&&dist!==4);
+    }};
+  buscador(3,3);buscador(tam-4,3);buscador(3,tam-4);
+  const aligns=QR_M[versao].align;
+  aligns.forEach((cy,i)=>aligns.forEach((cx,j)=>{
+    if((i===0&&j===0)||(i===0&&j===aligns.length-1)
+      ||(i===aligns.length-1&&j===0))return;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+      por(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+  }));
+  const desenharFormato=mascara=>{
+    const dados=mascara; /* correcao M = 00 nos 2 bits altos */
+    let resto=dados;
+    for(let i=0;i<10;i++)resto=(resto<<1)^(((resto>>>9)&1)*0x537);
+    const bits=((dados<<10)|(resto&0x3FF))^0x5412;
+    for(let i=0;i<=5;i++)por(8,i,bit(bits,i));
+    por(8,7,bit(bits,6));por(8,8,bit(bits,7));por(7,8,bit(bits,8));
+    for(let i=9;i<15;i++)por(14-i,8,bit(bits,i));
+    for(let i=0;i<8;i++)por(tam-1-i,8,bit(bits,i));
+    for(let i=8;i<15;i++)por(8,tam-15+i,bit(bits,i));
+    por(8,tam-8,true);
+  };
+  desenharFormato(0);
+  if(versao>=7){
+    const bits=QR_VERSAO_BITS[versao];
+    for(let i=0;i<18;i++){
+      const b=bit(bits,i);
+      por(tam-11+i%3,Math.floor(i/3),b);
+      por(Math.floor(i/3),tam-11+i%3,b);
+    }
+  }
+  const fluxo=[];
+  codewords.forEach(b=>{for(let i=7;i>=0;i--)fluxo.push((b>>>i)&1);});
+  for(let i=0;i<QR_M[versao].resto;i++)fluxo.push(0);
+  let idx=0;
+  for(let direita=tam-1;direita>=1;direita-=2){
+    if(direita===6)direita=5;
+    for(let vert=0;vert<tam;vert++){
+      for(let j=0;j<2;j++){
+        const x=direita-j;
+        const sobe=((direita+1)&2)===0;
+        const y=sobe?tam-1-vert:vert;
+        if(!funcao[y][x]){
+          let b=idx<fluxo.length?fluxo[idx++]:0;
+          if((x+y)%2===0)b^=1; /* mascara 0 */
+          mod[y][x]=b===1;
+        }
+      }
+    }
+  }
+  desenharFormato(0);
+  return mod;
+}
+function qrSvgApoio(texto){
+  const m=qrMatriz(texto),tam=m.length;
+  let d="";
+  m.forEach((linha,y)=>linha.forEach((escuro,x)=>{
+    if(escuro)d+="M"+(x+4)+" "+(y+4)+"h1v1h-1z";
+  }));
+  return '<svg viewBox="0 0 '+(tam+8)+' '+(tam+8)+'" role="img" aria-label="QR Code Pix">'
+    +'<rect width="100%" height="100%" fill="#fff"/>'
+    +'<path d="'+d+'" fill="#111827"/></svg>';
+}
+async function copiarTextoApoio(texto,botao,rotuloCopiado){
+  let ok=false;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{await navigator.clipboard.writeText(texto);ok=true;}catch(e){}
+  }
+  if(!ok){
+    try{
+      const campo=document.createElement("textarea");
+      campo.value=texto;campo.setAttribute("readonly","");
+      campo.style.position="fixed";campo.style.opacity="0";
+      document.body.appendChild(campo);campo.select();
+      campo.setSelectionRange(0,texto.length);
+      ok=document.execCommand("copy");campo.remove();
+    }catch(e){ok=false;}
+  }
+  if(ok){
+    toast("✅ Copiado!");
+    if(botao){
+      const original=botao.textContent;
+      botao.textContent=rotuloCopiado||"✅ Copiado!";
+      setTimeout(()=>{if(botao.isConnected)botao.textContent=original;},2500);
+    }
+  }else toast("Não deu para copiar. Toque e segure no texto para copiar.");
+  return ok;
+}
+function abrirApoio(){
+  encerrarApoio();
+  abrirModal('<button class="fechar" data-acao="fechar-modal" aria-label="Fechar">✕</button>'
+    +'<div class="modal-simples apoio-modal">'
+    +'<div class="apoio-coracao" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
+    +'<h2>Ajude a manter o projeto!</h2>'
+    +'<p>Ajude a manter o aplicativo no ar, melhorar os recursos e trazer novidades.</p>'
+    +'<div class="apoio-qr">'+qrSvgApoio(payloadPixApoio())+'</div>'
+    +'<p class="apoio-nome"><strong>'+esc(APOIO_PIX.nome)+'</strong><br>Penaforte-CE</p>'
+    +'<p>QR Code Pix sem valor fixo: você escolhe quanto quer contribuir.</p>'
+    +'<div class="apoio-chave">'+esc(APOIO_PIX.chave)+'</div>'
+    +'<button class="btn verde grande" data-acao="apoio-copiar-chave">📋 Copiar chave Pix</button>'
+    +'<div class="acoes" style="justify-content:center">'
+    +'<button class="btn" data-acao="apoio-copiar-codigo">Copiar código Pix (copia e cola)</button></div>'
+    +'<ol class="apoio-passos">'
+    +'<li>Abra o aplicativo do seu banco e entre no Pix.</li>'
+    +'<li>Leia o QR Code ou cole a chave/código copiado.</li>'
+    +'<li>Confira o nome, escolha qualquer valor e confirme.</li></ol>'
+    +'<p class="apoio-voluntario">❤️ A contribuição é totalmente voluntária e não bloqueia nenhuma função do aplicativo. Obrigado pelo apoio!</p>'
+    +'</div>');
+}
+
 /* ---------------- navegação e ações ---------------- */
 function render(){
   pararCarrossel();
@@ -3461,6 +3746,7 @@ function render(){
   if(S.tela==="jogo")iniciarJogo(S.jogoNome||"tetris");
   const btnPapo=$("#papo-btn");
   if(btnPapo)btnPapo.style.display=S.tela==="inicio"?"flex":"none";
+  sincronizarApoioNaTela();
   atualizarBolinhaPapo();
   atualizarSelos();
 }
@@ -3504,7 +3790,11 @@ document.addEventListener("click",async ev=>{
     case "abrir-gaveta":$("#gaveta-fundo").classList.add("aberta");break;
     case "fechar-gaveta":$("#gaveta-fundo").classList.remove("aberta");break;
     case "fechar-modal":fecharModal();break;
-    case "abrir-papo":abrirPapo();break;
+    case "abrir-papo":encerrarApoio();abrirPapo();break;
+    case "apoio-fechar":encerrarApoio();break;
+    case "apoio-abrir":abrirApoio();break;
+    case "apoio-copiar-chave":await copiarTextoApoio(APOIO_PIX.chave,el,"✅ Chave copiada!");break;
+    case "apoio-copiar-codigo":await copiarTextoApoio(payloadPixApoio(),el,"✅ Código copiado!");break;
     case "fechar-papo":fecharPapo();break;
     case "alternar-som-mensagem":{
       const ligado=!somMensagemLigado();
@@ -3550,7 +3840,7 @@ document.addEventListener("click",async ev=>{
     case "abrir-privacidade":abrirTexto(TEXTO_PRIVACIDADE);break;
     case "aceitar-termos":
       if(!$("#gate-termos")||!$("#gate-termos").checked){toast("Marque a caixinha dos Termos para entrar.");break;}
-      LS.gravar("termos",true);$("#termos-gate").classList.remove("aberto");document.body.classList.remove("termos-pendentes");toast("Bem-vindo ao Penaforte Compra e Venda!");break;
+      LS.gravar("termos",true);$("#termos-gate").classList.remove("aberto");document.body.classList.remove("termos-pendentes");toast("Bem-vindo ao Penaforte Compra e Venda!");agendarApoio();break;
     case "categoria":
       S.categoria=el.dataset.cat;S.limiteLocal=PAGINA_ANUNCIOS;
       if(online())buscarPaginaVitrine(true);else render();
@@ -3741,6 +4031,7 @@ if(!LS.ler("termos",false)){document.body.classList.add("termos-pendentes");$("#
 migrarConversas();
 ligarFormPapo();
 render();
+agendarApoio();
 
 /* ---------- atualizacao do APK (igual a NostalTV) ----------
    Dentro do aplicativo, a ponte window.PcvAndroid expoe
